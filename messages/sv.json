@@ -277,7 +277,13 @@
     "description": "Alla spex med en publicerad sida, decennium för decennium.",
     "categories": "Spexkategorier",
     "decades": "Decennier",
-    "decade": "{decade}-talet"
+    "decade": "{decade}-talet",
+    "show": "Visa",
+    "shown": {
+      "spex": "Spex",
+      "revivals": "Nyuppsättningar",
+      "all": "Båda"
+    }
   },
   "Category": {
     "since": "Sedan {year}"

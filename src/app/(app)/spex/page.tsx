@@ -9,6 +9,8 @@ import { publicMetadata } from "@/lib/wiki/metadata.server";
 import { groupBy } from "@/utils/wiki";
 import { SortControl } from "@/components/sort-control";
 import { parseSort, type SortChoice, sortItems } from "@/utils/sorting";
+import { LinkSegments } from "@/components/link-tabs";
+import { parseShown, SHOWN, shownHref } from "@/utils/spex-filter";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -34,8 +36,12 @@ export default async function BrowsePage({ searchParams }: Props) {
     searchParams,
   ]);
   const sort = parseSort(params, FIELDS, DEFAULT);
-  // The server lists every spex, as base data; the pages of unpublished ones are for authors only
-  const visible = (data?.spexAll ?? []).filter((s) => !s.retired && (s.published || viewer.author));
+  const shown = parseShown(params);
+  // The server lists every spex, as base data; the pages of unpublished ones are for authors only. Originals only
+  // unless the visitor asks for revivals too (?show=all) or only (?show=revivals).
+  const visible = (data?.spexAll ?? []).filter(
+    (s) => !s.retired && (s.published || viewer.author) && (shown === "all" || (shown === "revivals") === s.revival)
+  );
   const spex =
     sort.field === "year"
       ? sortItems(
@@ -94,16 +100,26 @@ export default async function BrowsePage({ searchParams }: Props) {
             ))}
           </nav>
         )}
-        <SortControl
-          path="/spex"
-          params={params}
-          current={sort}
-          fallback={DEFAULT}
-          fields={[
-            { field: "year", label: ts("year") },
-            { field: "title", label: ts("title") },
-          ]}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <LinkSegments
+            label={t("show")}
+            items={SHOWN.map((choice) => ({
+              href: shownHref("/spex", params, choice),
+              label: t(`shown.${choice}`),
+              active: choice === shown,
+            }))}
+          />
+          <SortControl
+            path="/spex"
+            params={params}
+            current={sort}
+            fallback={DEFAULT}
+            fields={[
+              { field: "year", label: ts("year") },
+              { field: "title", label: ts("title") },
+            ]}
+          />
+        </div>
       </div>
       {sort.field === "title" && (
         <div className="grid grid-cols-3 gap-2 sm:gap-4 md:grid-cols-4 xl:grid-cols-6">

@@ -277,7 +277,13 @@
     "description": "Every spex with a published page, decade by decade.",
     "categories": "Spex categories",
     "decades": "Decades",
-    "decade": "The {decade}s"
+    "decade": "The {decade}s",
+    "show": "Show",
+    "shown": {
+      "spex": "Spex",
+      "revivals": "Revivals",
+      "all": "Both"
+    }
   },
   "Category": {
     "since": "Since {year}"
