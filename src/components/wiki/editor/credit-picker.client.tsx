@@ -7,6 +7,7 @@ import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { searchSpexareAction } from "@/app/(app)/manage/actions.server";
 import type { CreditInput } from "@/gql/graphql";
+import { personLabel } from "@/utils/wiki";
 
 /**
  * A credit as the editor holds it: a spexare by id (with how to show them), or a name for someone outside FGV. An
@@ -32,7 +33,7 @@ export function toCreditValue(credit: CreditData): CreditValue {
   return credit.person?.id
     ? {
         spexareId: credit.person.id,
-        label: [credit.person.name, credit.person.nickname && `”${credit.person.nickname}”`].filter(Boolean).join(" "),
+        label: personLabel(credit.person) ?? "",
       }
     : { name: credit.name ?? null };
 }

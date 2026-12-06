@@ -1,7 +1,8 @@
 import { BASE_URL, PEOPLE } from "./constants";
 import { acceptCookies, expect, linksTo, test } from "./fixtures";
 
-const NAMES = PEOPLE.map((person) => person.name);
+// The whole names, and the surnames alone: a member sees the nickname between the given name and the surname
+const NAMES = PEOPLE.flatMap((person) => [person.name, person.name.split(" ").at(-1)!]);
 
 /**
  * The spec's rule for people on public pages (5.3): visitors see published spexare by nickname only, and nothing of
@@ -59,7 +60,7 @@ test.describe("People on public pages", () => {
 
     await loginAs("member");
     await page.goto(spex);
-    await expect(page.getByText("Karl Kulsson").filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByText("Karl ”Kalle Kula” Kulsson").filter({ visible: true }).first()).toBeVisible();
     await expect(page.getByText("Hemlig Hemligsson").filter({ visible: true }).first()).toBeVisible();
 
     // A page rendered for a member must not be served to the next visitor

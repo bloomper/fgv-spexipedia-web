@@ -1,15 +1,45 @@
-import { personLabel, type PersonLike } from "@/utils/wiki";
+import { Fragment } from "react";
+import { personLabel, personNameParts, type PersonLike } from "@/utils/wiki";
+
+/** A nickname set off from the name around it: in italics, between quotes that step back a little. */
+function Nickname({ children }: { children: string }) {
+  return (
+    <span
+      className="italic"
+      data-nickname=""
+    >
+      <span className="opacity-60">”</span>
+      {children}
+      <span className="opacity-60">”</span>
+    </span>
+  );
+}
 
 /**
- * A spexare as the viewer may see them, linked to Spexregister for those who can open it there. Renders nothing when
- * there is nothing to show (a visitor and a spexare without a nickname).
+ * A spexare as the viewer may see them, linked to Spexregister for those who can open it there: the nicknames between
+ * the given names and the surname, set off (`personNameParts`). A visitor sees the nickname alone, plain, or several
+ * set off from each other. Renders nothing when there is nothing to show (a visitor and a spexare without a nickname).
  */
 export function PersonName({ person }: { person: PersonLike | null | undefined }) {
-  const label = personLabel(person);
+  const parts = personNameParts(person);
 
-  if (!label) {
+  if (!parts) {
     return null;
   }
+  const words = [
+    ...(parts.first ? [parts.first] : []),
+    ...(parts.first || parts.nicknames.length > 1
+      ? parts.nicknames.map((nickname) => <Nickname key={nickname}>{nickname}</Nickname>)
+      : parts.nicknames),
+    ...(parts.last ? [parts.last] : []),
+  ];
+  const label = words.map((word, i) => (
+    <Fragment key={i}>
+      {i > 0 && " "}
+      {word}
+    </Fragment>
+  ));
+
   return person?.url ? (
     <a
       href={person.url}

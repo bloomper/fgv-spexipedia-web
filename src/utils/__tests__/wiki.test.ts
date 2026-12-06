@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { creditLabel, groupBy, personLabel, sceneLabel } from "@/utils/wiki";
+import { creditLabel, groupBy, personLabel, personNameParts, sceneLabel } from "@/utils/wiki";
 import { diffLines } from "@/utils/diff";
 
 describe("people on pages", () => {
   it("shows members the name with the nickname, visitors the nickname, and nothing without either", () => {
-    expect(personLabel({ name: "Bertil Basson", nickname: "Basen" })).toBe("Bertil Basson ”Basen”");
+    expect(personLabel({ name: "Bertil Basson", nickname: "Basen" })).toBe("Bertil ”Basen” Basson");
     expect(personLabel({ name: "David Dirigentsson", nickname: null })).toBe("David Dirigentsson");
     expect(personLabel({ name: null, nickname: "Basen" })).toBe("Basen");
     expect(personLabel({ name: null, nickname: null })).toBeNull();
@@ -12,6 +12,44 @@ describe("people on pages", () => {
     expect(creditLabel({ name: "ABBA" })).toBe("ABBA");
     expect(creditLabel({ person: { nickname: "Evita" }, name: null })).toBe("Evita");
     expect(creditLabel({ person: { nickname: null } })).toBeNull();
+  });
+
+  it("puts the nicknames between the given names and the surname", () => {
+    expect(personNameParts({ name: "Bertil Basson", nickname: "Basen" })).toEqual({
+      first: "Bertil",
+      nicknames: ["Basen"],
+      last: "Basson",
+    });
+    expect(personLabel({ name: "Per Olof Andersson", nickname: "Pelle" })).toBe("Per Olof ”Pelle” Andersson");
+    expect(personLabel({ name: "Hans von Essen", nickname: "Hasse" })).toBe("Hans ”Hasse” von Essen");
+    expect(personLabel({ name: "  Bertil   Basson ", nickname: " Basen " })).toBe("Bertil ”Basen” Basson");
+    expect(personLabel({ name: "Cher", nickname: "Diva" })).toBe("Cher ”Diva”");
+  });
+
+  it("leaves out a nickname that only repeats the given name or the surname", () => {
+    expect(personLabel({ name: "Bertil Basson", nickname: "bertil" })).toBe("Bertil Basson");
+    expect(personLabel({ name: "Bertil Basson", nickname: " BASSON " })).toBe("Bertil Basson");
+    expect(personLabel({ name: "Per Olof Andersson", nickname: "Per Olof" })).toBe("Per Olof Andersson");
+    expect(personLabel({ name: "Per Olof Andersson", nickname: "Olof" })).toBe("Per Olof Andersson");
+    expect(personNameParts({ name: "Bertil Basson", nickname: "Bertil" })).toEqual({
+      first: "Bertil",
+      nicknames: [],
+      last: "Basson",
+    });
+  });
+
+  it("shows several nicknames each on its own, without the commas", () => {
+    expect(personNameParts({ name: "Bertil Basson", nickname: "Basen, Bettan,Bert" })?.nicknames).toEqual([
+      "Basen",
+      "Bettan",
+      "Bert",
+    ]);
+    expect(personLabel({ name: "Bertil Basson", nickname: "Basen, Bettan" })).toBe("Bertil ”Basen” ”Bettan” Basson");
+    expect(personLabel({ name: "Bertil Basson", nickname: "Basen, Bertil, basson, , basen" })).toBe(
+      "Bertil ”Basen” Basson"
+    );
+    expect(personLabel({ name: null, nickname: "Basen, Bettan" })).toBe("Basen Bettan");
+    expect(personLabel({ name: null, nickname: " , " })).toBeNull();
   });
 
   it("groups in the order first seen", () => {
