@@ -283,10 +283,12 @@
       "spex": "Spex",
       "revivals": "Revivals",
       "all": "Both"
-    }
+    },
+    "metaDescription": "Every Chalmers spex with a page in Spexipedia, year by year and category by category, from the first productions to today."
   },
   "Category": {
-    "since": "Since {year}"
+    "since": "Since {year}",
+    "metaDescription": "Every spex by {name} through the years in Spexipedia, the Chalmers spex encyclopedia."
   },
   "Spex": {
     "revival": "Revival",
@@ -358,7 +360,9 @@
       "firstPage": "The first page of {title}",
       "pages": "{count} pp.",
       "openDocument": "Open in Spexarkivet"
-    }
+    },
+    "metaLead": "{revival, select, true {The revival of} other {The spex}} {title}, {year}.",
+    "metaLeadCategory": "{revival, select, true {The revival of} other {The spex}} {title} by {category}, {year}."
   },
   "Photos": {
     "unavailable": "Spexgram cannot be reached right now.",
@@ -464,7 +468,8 @@
     "parentCategories": "Belongs to",
     "filterCategories": "Find a category",
     "noCategories": "No categories to choose.",
-    "parentCategoriesHint": "A category may belong to several others; none at all puts it among the top categories."
+    "parentCategoriesHint": "A category may belong to several others; none at all puts it among the top categories.",
+    "categoryMetaDescription": "Articles in the category {name} in Spexipedia, the Chalmers spex encyclopedia."
   },
   "ArticleForm": {
     "saved": "Saved",
@@ -515,7 +520,8 @@
       "NUMBER": "Numbers",
       "ARTICLE": "Articles",
       "SPEX_CATEGORY": "Categories"
-    }
+    },
+    "metaDescription": "Search the spex, characters, numbers and articles in Spexipedia, the Chalmers spex encyclopedia."
   },
   "Manage": {
     "saved": "Saved",

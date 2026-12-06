@@ -20,7 +20,7 @@ const DEFAULT: SortChoice<(typeof FIELDS)[number]> = { field: "year", dir: "asc"
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Browse");
 
-  return publicMetadata(t("title"));
+  return publicMetadata(t("title"), t("metaDescription"));
 }
 
 /**

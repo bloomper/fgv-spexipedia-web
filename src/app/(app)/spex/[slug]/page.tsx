@@ -22,6 +22,7 @@ import { EmbeddedVideo } from "@/components/wiki/embedded-video.client";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { buttonVariants } from "@bloomper/fgv-web-ui/ui/button";
 import { formatDay } from "@/utils/format";
+import { leadDescription } from "@/utils/meta";
 import { cn } from "@/utils/utils";
 import { creditLabel, groupBy, melodyMessage, personLabel, sceneLabel } from "@/utils/wiki";
 
@@ -35,9 +36,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   const title = `${spex.title} (${spex.year})`;
 
-  return spex.published
-    ? publicMetadata(title, spex.page?.introduction, spex.poster?.pageJpegUrl)
-    : privateMetadata(title);
+  if (!spex.published) {
+    return privateMetadata(title);
+  }
+  const t = await getTranslations("SpexPage");
+  const lead = { revival: String(spex.revival), title: spex.title, year: spex.year };
+  const description = leadDescription(
+    spex.category ? t("metaLeadCategory", { ...lead, category: spex.category.name }) : t("metaLead", lead),
+    spex.page?.introduction || spex.page?.shortDescription
+  );
+
+  return publicMetadata(title, description, spex.poster?.pageJpegUrl);
 }
 
 /**

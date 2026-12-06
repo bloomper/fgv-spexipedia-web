@@ -283,10 +283,12 @@
       "spex": "Spex",
       "revivals": "Nyuppsättningar",
       "all": "Båda"
-    }
+    },
+    "metaDescription": "Alla Chalmersspex med en sida i Spexipedia, år för år och kategori för kategori, från de första uppsättningarna till i dag."
   },
   "Category": {
-    "since": "Sedan {year}"
+    "since": "Sedan {year}",
+    "metaDescription": "Alla spex av {name} genom åren i Spexipedia, Chalmersspexets uppslagsverk."
   },
   "Spex": {
     "revival": "Nyuppsättning",
@@ -358,7 +360,9 @@
       "firstPage": "Första sidan av {title}",
       "pages": "{count} s.",
       "openDocument": "Öppna i Spexarkivet"
-    }
+    },
+    "metaLead": "{revival, select, true {Nyuppsättningen av} other {Spexet}} {title}, {year}.",
+    "metaLeadCategory": "{revival, select, true {Nyuppsättningen av} other {Spexet}} {title} av {category}, {year}."
   },
   "Photos": {
     "unavailable": "Spexgram kan inte nås just nu.",
@@ -464,7 +468,8 @@
     "parentCategories": "Ingår i",
     "filterCategories": "Sök kategori",
     "noCategories": "Inga kategorier att välja.",
-    "parentCategoriesHint": "En kategori kan ingå i flera andra; ingen alls gör den till en toppkategori."
+    "parentCategoriesHint": "En kategori kan ingå i flera andra; ingen alls gör den till en toppkategori.",
+    "categoryMetaDescription": "Artiklar i kategorin {name} i Spexipedia, Chalmersspexets uppslagsverk."
   },
   "ArticleForm": {
     "saved": "Sparad",
@@ -515,7 +520,8 @@
       "NUMBER": "Nummer",
       "ARTICLE": "Artiklar",
       "SPEX_CATEGORY": "Kategorier"
-    }
+    },
+    "metaDescription": "Sök bland spex, roller, nummer och artiklar i Spexipedia, Chalmersspexets uppslagsverk."
   },
   "Manage": {
     "saved": "Sparat",

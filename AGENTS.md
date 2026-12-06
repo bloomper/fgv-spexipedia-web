@@ -43,7 +43,9 @@ without a token too, with what is public) and its `POST /api/images`; images com
 - `"use client"` ⇔ `*.client.ts(x)`; `import "server-only"` and `"use server"` ⇔ `*.server.ts`. Exceptions:
   `src/auth.ts` and Next.js reserved file names.
 - Cache Components is on. `(app)/layout.tsx` keeps `export const instant = false`. Pages set their own titles, robots
-  and Open Graph tags (`src/lib/wiki/metadata.server.ts`: `publicMetadata`, `privateMetadata`).
+  and Open Graph tags (`src/lib/wiki/metadata.server.ts`: `publicMetadata`, `privateMetadata`). Every page a visitor
+  reaches has a meta description: a message in both languages, or built from the page's own text (`src/utils/meta.ts`,
+  cut to 155 characters at a word).
 - A client component that copies a server prop into state uses `useServerState`, never `useState(prop)`.
 - Locale is a cookie (`sv` default); messages in `messages/{sv,en}.json`. Dark by default.
 - Auth: Better Auth + Keycloak, stateless. `getSessionContext()` in `src/utils/auth.server.ts`; roles come from

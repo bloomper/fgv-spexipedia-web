@@ -14,9 +14,14 @@ import { getViewer } from "@/lib/wiki/viewer.server";
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ all?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const category = await getArticleCategory(decodeURIComponent((await params).slug));
+  const [category, t] = await Promise.all([
+    getArticleCategory(decodeURIComponent((await params).slug)),
+    getTranslations("Articles"),
+  ]);
 
-  return category ? publicMetadata(category.name, category.description) : privateMetadata("Spexipedia");
+  return category
+    ? publicMetadata(category.name, category.description || t("categoryMetaDescription", { name: category.name }))
+    : privateMetadata("Spexipedia");
 }
 
 /**
