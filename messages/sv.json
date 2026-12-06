@@ -274,7 +274,6 @@
   },
   "Browse": {
     "title": "Spex",
-    "description": "Alla spex med en publicerad sida, decennium för decennium.",
     "categories": "Spexkategorier",
     "decades": "Decennier",
     "decade": "{decade}-talet"

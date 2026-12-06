@@ -274,7 +274,6 @@
   },
   "Browse": {
     "title": "Spex",
-    "description": "Every spex with a published page, decade by decade.",
     "categories": "Spex categories",
     "decades": "Decades",
     "decade": "The {decade}s"
