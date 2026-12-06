@@ -408,6 +408,10 @@
     "unhide": "Show the text"
   },
   "Articles": {
+    "moreAround": "{count, plural, one {# more article} other {# more articles}}",
+    "allCategories": "Show all {count} categories",
+    "fewerCategories": "Show fewer",
+    "fromOldWiki": "From the old wiki",
     "title": "Articles",
     "description": "Traditions, societies, tours, anecdotes and the spexikon.",
     "new": "New article",

@@ -17,6 +17,7 @@ import { parseSort, type SortChoice, sortItems } from "@/utils/sorting";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
+const SHOWN_CATEGORIES = 10;
 const FIELDS = ["title", "changed"] as const;
 const DEFAULT: SortChoice<(typeof FIELDS)[number]> = { field: "title", dir: "asc" };
 
@@ -50,8 +51,27 @@ export default async function ArticlesPage({ searchParams }: Props) {
           (a) => a.lastModifiedAt,
           (a) => a.title
         );
-  // Categories that belong to no other are the ways in; the rest are found on their parents' pages
-  const categories = (data?.articleCategories ?? []).filter((category) => category.parents.length === 0);
+  // Categories that belong to no other are the ways in, those with articles (in them or below them) the biggest first;
+  // the rest are found on their parents' pages
+  const all = data?.articleCategories ?? [];
+  const below = (id: string, seen = new Set<string>()): number =>
+    all
+      .filter((category) => category.parents.some((parent) => parent.id === id) && !seen.has(category.id))
+      .reduce((sum, child) => sum + child.articleCount + below(child.id, seen.add(child.id)), 0);
+  const categories = all
+    .filter((category) => category.parents.length === 0 && category.articleCount + below(category.id) > 0)
+    .sort((a, b) => b.articleCount - a.articleCount || a.name.localeCompare(b.name, "sv"));
+  const shown = categories.slice(0, SHOWN_CATEGORIES);
+  const rest = categories.slice(SHOWN_CATEGORIES);
+  const chip = (category: (typeof categories)[number]) => (
+    <Link
+      key={category.id}
+      href={`/articles/categories/${category.slug}`}
+      className="border-border hover:border-primary hover:text-link rounded-full border px-3 py-1 text-sm"
+    >
+      {category.name} <span className="text-muted-foreground">({category.articleCount})</span>
+    </Link>
+  );
 
   return (
     <Page
@@ -60,7 +80,6 @@ export default async function ArticlesPage({ searchParams }: Props) {
     >
       <PageHeader
         title={t("title")}
-        description={t("description")}
         actions={
           viewer.member && (
             <>
@@ -81,17 +100,18 @@ export default async function ArticlesPage({ searchParams }: Props) {
       {categories.length > 0 && (
         <nav
           aria-label={t("categories")}
-          className="flex flex-wrap gap-2"
+          className="space-y-2"
         >
-          {categories.map((category) => (
-            <Link
-              key={category.id}
-              href={`/articles/categories/${category.slug}`}
-              className="border-border hover:border-primary hover:text-link rounded-full border px-3 py-1 text-sm"
-            >
-              {category.name} <span className="text-muted-foreground">({category.articleCount})</span>
-            </Link>
-          ))}
+          <div className="flex flex-wrap gap-2">{shown.map(chip)}</div>
+          {rest.length > 0 && (
+            <details className="group">
+              <summary className="text-link hover:text-link/80 cursor-pointer text-sm">
+                <span className="group-open:hidden">{t("allCategories", { count: categories.length })}</span>
+                <span className="hidden group-open:inline">{t("fewerCategories")}</span>
+              </summary>
+              <div className="mt-2 flex flex-wrap gap-2">{rest.map(chip)}</div>
+            </details>
+          )}
         </nav>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">

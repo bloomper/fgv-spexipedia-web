@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArticleTitle } from "@/components/wiki/article-title";
 import { useTranslations } from "next-intl";
 import { BookOpen, ChevronRight, CornerLeftUp, FileText, Lock } from "lucide-react";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
@@ -20,6 +21,10 @@ export type TreeNode = {
   published?: boolean;
   children?: (TreeNode | { id: string })[];
 };
+
+const WINDOW_SIZE = 11;
+const WINDOW_BEFORE = 4;
+const MAX_CHILDREN = 8;
 
 const known = (node: TreeNode | { id: string }): node is TreeNode => "slug" in node;
 
@@ -56,7 +61,7 @@ export function Breadcrumbs({ ancestors, title }: { ancestors: Crumb[]; title: s
               href={`/articles/${ancestor.slug}`}
               className="hover:text-link"
             >
-              {ancestor.title}
+              <ArticleTitle title={ancestor.title} />
             </Link>
           </li>
         ))}
@@ -69,7 +74,7 @@ export function Breadcrumbs({ ancestors, title }: { ancestors: Crumb[]; title: s
             aria-current="page"
             className="text-foreground"
           >
-            {title}
+            <ArticleTitle title={title} />
           </span>
         </li>
       </ol>
@@ -128,7 +133,29 @@ export function TreeAround({
   items: Crumb[];
 }) {
   const t = useTranslations("Articles");
-  const list = siblings.length > 0 ? siblings : [{ id: current, slug: "", title: "" }];
+  const all = siblings.length > 0 ? siblings : [{ id: current, slug: "", title: "" }];
+  // A long list of siblings shows a window around this article; the parent's page has them all
+  const at = Math.max(
+    0,
+    all.findIndex((sibling) => sibling.id === current)
+  );
+  const from = Math.max(0, Math.min(at - WINDOW_BEFORE, all.length - WINDOW_SIZE));
+  const to = Math.min(all.length, from + WINDOW_SIZE);
+  const list = all.slice(from, to);
+  const hiddenBefore = from;
+  const hiddenAfter = all.length - to;
+  const shownItems = items.slice(0, MAX_CHILDREN);
+  const more = (count: number) =>
+    parent && count > 0 ? (
+      <li>
+        <Link
+          href={`/articles/${parent.slug}`}
+          className="text-link hover:text-link/80 flex min-h-8 items-center px-1.5 text-xs"
+        >
+          {t("moreAround", { count })}
+        </Link>
+      </li>
+    ) : null;
 
   if (!parent && siblings.length <= 1 && items.length === 0) {
     return null;
@@ -139,12 +166,13 @@ export function TreeAround({
         href={`/articles/${crumb.slug}`}
         className="text-muted-foreground hover:bg-accent hover:text-foreground flex min-h-8 items-center rounded-md px-1.5 transition-colors"
       >
-        {crumb.title}
+        <ArticleTitle title={crumb.title} />
       </Link>
     </li>
   );
   const siblingList = (
     <ul className={cn("text-sm", parent && "article-tree")}>
+      {more(hiddenBefore)}
       {list.map((sibling) =>
         sibling.id === current ? (
           <li key={sibling.id}>
@@ -152,14 +180,26 @@ export function TreeAround({
               aria-current="page"
               className="bg-primary/10 text-link flex min-h-8 items-center rounded-md px-1.5 font-semibold"
             >
-              {sibling.title || t("thisArticle")}
+              {sibling.title ? <ArticleTitle title={sibling.title} /> : t("thisArticle")}
             </span>
-            {items.length > 0 && <ul className="article-tree">{items.map(leaf)}</ul>}
+            {items.length > 0 && (
+              <ul className="article-tree">
+                {shownItems.map(leaf)}
+                {items.length > shownItems.length && (
+                  <li>
+                    <span className="text-muted-foreground flex min-h-8 items-center px-1.5 text-xs">
+                      {t("moreBelow", { count: items.length - shownItems.length })}
+                    </span>
+                  </li>
+                )}
+              </ul>
+            )}
           </li>
         ) : (
           leaf(sibling)
         )
       )}
+      {more(hiddenAfter)}
     </ul>
   );
 
@@ -178,7 +218,7 @@ export function TreeAround({
             className="text-muted-foreground size-4 shrink-0"
             aria-hidden
           />
-          {parent.title}
+          <ArticleTitle title={parent.title} />
         </Link>
       )}
       {siblingList}
@@ -233,7 +273,7 @@ function Branches({ nodes }: { nodes: TreeNode[] }) {
                 children.length > 0 ? "font-medium" : "text-muted-foreground"
               )}
             >
-              {node.title}
+              <ArticleTitle title={node.title} />
             </Link>
             <Marks node={node} />
           </span>
@@ -312,7 +352,7 @@ export function ArticleTree({ nodes }: { nodes: TreeNode[] }) {
                     href={`/articles/${node.slug}`}
                     className="wiki-heading hover:text-link text-base font-semibold transition-colors"
                   >
-                    {node.title}
+                    <ArticleTitle title={node.title} />
                   </Link>
                   <Marks node={node} />
                 </span>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArticleTitle } from "@/components/wiki/article-title";
 import { useTranslations } from "next-intl";
 import { Lock } from "lucide-react";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
@@ -44,7 +45,7 @@ export function ArticleList({
             href={`/articles/${article.slug}`}
             className="row-link font-medium"
           >
-            {article.title}
+            <ArticleTitle title={article.title} />
           </Link>
           {article.visibility === "MEMBERS" && (
             <Badge variant="secondary">

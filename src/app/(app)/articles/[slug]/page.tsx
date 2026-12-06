@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ArticleTitle } from "@/components/wiki/article-title";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -82,7 +83,8 @@ export default async function ArticlePage({ params }: Props) {
               </Link>
             ))}
           </div>
-          <h1 className="wiki-heading text-3xl font-semibold md:text-4xl">{article.title}</h1>
+          <h1 className="wiki-heading text-3xl font-semibold md:text-4xl"><ArticleTitle title={article.title} />
+          </h1>
           <div className="flex flex-wrap items-center gap-2">
             {article.visibility === "MEMBERS" && (
               <Badge variant="secondary">
@@ -183,7 +185,7 @@ export default async function ArticlePage({ params }: Props) {
                     href={`/articles/${link.slug}`}
                     className="text-link hover:text-link/80"
                   >
-                    {link.title}
+                    <ArticleTitle title={link.title} />
                   </Link>
                 </li>
               ))}

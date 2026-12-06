@@ -1,5 +1,6 @@
 "use client";
 
+import { ArticleTitle } from "@/components/wiki/article-title";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowDown, ArrowUp, FolderTree, Lock } from "lucide-react";
@@ -108,7 +109,7 @@ export function ChildArticles({
             href={`/articles/${child.slug}`}
             className="wiki-heading hover:text-link text-lg font-semibold"
           >
-            {child.title}
+            <ArticleTitle title={child.title} />
           </Link>
           {child.visibility === "MEMBERS" && (
             <Badge variant="secondary">
