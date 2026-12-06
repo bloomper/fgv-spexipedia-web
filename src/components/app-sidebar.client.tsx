@@ -74,7 +74,11 @@ export function AppSidebar({ roles, accountUrl, user, ...props }: AppSidebarProp
           { title: t("Nav.packages"), url: "/manage/packages" }
         );
       }
-      items.push({ title: t("Nav.trash"), url: "/manage/trash" }, { title: t("Nav.auditLog"), url: "/manage/audit" });
+      items.push(
+        { title: t("Nav.publish"), url: "/manage/publish" },
+        { title: t("Nav.trash"), url: "/manage/trash" },
+        { title: t("Nav.auditLog"), url: "/manage/audit" }
+      );
       mainItems.push({
         title: t("Nav.manage"),
         icon: Pencil,

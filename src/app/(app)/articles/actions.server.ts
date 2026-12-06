@@ -15,7 +15,7 @@ import {
   articleUpdate,
   revisionSetHidden,
 } from "@/lib/wiki/edit.server";
-import { getArticle, markdownPreview } from "@/lib/wiki/wiki.server";
+import { getArticle, getArticles, markdownPreview } from "@/lib/wiki/wiki.server";
 import type { ArticleCategoryInput, ArticleInput } from "@/gql/graphql";
 import { withPolicyAction } from "@/utils/route.server";
 import { Policies } from "@/utils/policy.server";
@@ -105,6 +105,19 @@ export async function latestArticleAction(
 
     return { body: article?.body ?? "", revisionId: article?.revision?.id ?? null };
   });
+}
+
+/** The articles an article can be moved under, read when the author asks to move one and not with every page. */
+export async function moveChoicesAction(): Promise<
+  ActionResult<{ id: string; title: string; parent: { id: string } | null }[]>
+> {
+  return member(async () =>
+    ((await getArticles())?.articles ?? []).map((article) => ({
+      id: article.id,
+      title: article.title,
+      parent: article.parent ? { id: article.parent.id } : null,
+    }))
+  );
 }
 
 /** Tells the server the user is editing the article, and who else is. */

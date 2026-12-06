@@ -22,8 +22,9 @@ import { EmbeddedVideo } from "@/components/wiki/embedded-video.client";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { buttonVariants } from "@bloomper/fgv-web-ui/ui/button";
 import { formatDay } from "@/utils/format";
+import { leadDescription } from "@/utils/meta";
 import { cn } from "@/utils/utils";
-import { creditLabel, groupBy, personLabel, sceneLabel } from "@/utils/wiki";
+import { creditLabel, groupBy, melodyMessage, personLabel, sceneLabel } from "@/utils/wiki";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -35,9 +36,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   const title = `${spex.title} (${spex.year})`;
 
-  return spex.published
-    ? publicMetadata(title, spex.page?.introduction, spex.poster?.pageJpegUrl)
-    : privateMetadata(title);
+  if (!spex.published) {
+    return privateMetadata(title);
+  }
+  const t = await getTranslations("SpexPage");
+  const lead = { revival: String(spex.revival), title: spex.title, year: spex.year };
+  const description = leadDescription(
+    spex.category ? t("metaLeadCategory", { ...lead, category: spex.category.name }) : t("metaLead", lead),
+    spex.page?.introduction || spex.page?.shortDescription
+  );
+
+  return publicMetadata(title, description, spex.poster?.pageJpegUrl);
 }
 
 /**
@@ -195,6 +204,7 @@ export default async function SpexPage({ params }: Props) {
                       number.credits.filter((credit) => !credit.credit.unresolved && creditLabel(credit.credit)),
                       (credit) => credit.kind.id
                     );
+                    const melody = melodyMessage(number);
 
                     return (
                       <li
@@ -209,12 +219,7 @@ export default async function SpexPage({ params }: Props) {
                             {number.kind && (
                               <span className="text-muted-foreground text-xs"> · {number.kind.name}</span>
                             )}
-                            {number.originalTitle && (
-                              <span className="text-muted-foreground">
-                                {" "}
-                                — {t("melody", { title: number.originalTitle, artist: number.originalArtist ?? "" })}
-                              </span>
-                            )}
+                            {melody && <span className="text-muted-foreground"> — {t(melody.key, melody.values)}</span>}
                             {number.fromWork && (
                               <span className="text-muted-foreground"> {t("fromWork", { work: number.fromWork })}</span>
                             )}
@@ -343,14 +348,19 @@ export default async function SpexPage({ params }: Props) {
               <p className="text-muted-foreground text-sm">{t("peopleUnavailable")}</p>
             ) : (
               <div className="grid gap-6 md:grid-cols-2">
-                {groupBy(spex.people.tasks, (holder) => holder.task.category?.name ?? "").map(([category, holders]) => (
+                {/* A group per task category, in the server's order; a category without showTitle has no heading */}
+                {groupBy(spex.people.tasks, (holder) => holder.task.category?.id ?? "").map(([id, holders]) => (
                   <div
-                    key={category}
-                    className="space-y-2"
+                    key={id}
+                    // A category with a long list of people (the ensemble) takes the whole width, for more columns
+                    className={cn(
+                      "space-y-2",
+                      holders.some((holder) => holder.people.length > MANY_HOLDERS) && "md:col-span-2"
+                    )}
                   >
-                    {category && (
+                    {holders[0].task.category?.showTitle !== false && holders[0].task.category?.name && (
                       <h3 className="text-muted-foreground text-sm font-semibold tracking-[0.15em] uppercase">
-                        {category}
+                        {holders[0].task.category.name}
                       </h3>
                     )}
                     <Holders
@@ -373,12 +383,7 @@ export default async function SpexPage({ params }: Props) {
                   (link) => link.kind !== "ARCHIVE_MANUSCRIPT" && link.kind !== "SPEXIFY_ALBUM" && !isSpexPageLink(link)
                 )}
               />
-              {spex.links.some(isSpexPageLink) && (
-                <div className="space-y-2">
-                  <p className="text-muted-foreground text-sm">{t("allMaterial")}</p>
-                  <AppLinks links={spex.links.filter(isSpexPageLink)} />
-                </div>
-              )}
+              {spex.links.some(isSpexPageLink) && <AppLinks links={spex.links.filter(isSpexPageLink)} />}
             </div>
           </>
         ) : null;
@@ -792,6 +797,9 @@ function ImagesByKind({ images, headings }: { images: PageImage[]; headings: boo
   ));
 }
 
+/** More people than this holding one task are listed in columns under it. */
+const MANY_HOLDERS = 4;
+
 type Holder = {
   spex: { id: string; year: string; revival: boolean };
   task: { id: string; name: string };
@@ -805,30 +813,41 @@ function Holders({
   holders: Holder[];
   production: (spex: { year: string; revival: boolean }) => string;
 }) {
-  const shown = holders.filter((holder) => holder.people.some((person) => personLabel(person)));
+  const shown = holders
+    .map((holder) => ({ ...holder, people: holder.people.filter((person) => personLabel(person)) }))
+    .filter((holder) => holder.people.length > 0);
   const productions = new Set(shown.map((holder) => holder.spex.id));
 
+  // One name a line; a long list (the ensemble) goes under its task, across the width, in as many columns as fit
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-      {shown.map((holder) => (
-        <div
-          key={`${holder.spex.id}-${holder.task.id}`}
-          className="contents"
-        >
-          <dt className="text-muted-foreground">
-            {holder.task.name}
-            {productions.size > 1 && ` (${production(holder.spex)})`}
-          </dt>
-          <dd>
-            {holder.people.map((person, i) => (
-              <span key={person.id ?? i}>
-                {i > 0 && ", "}
-                <PersonName person={person} />
-              </span>
-            ))}
-          </dd>
-        </div>
-      ))}
+    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+      {shown.map((holder) => {
+        const many = holder.people.length > MANY_HOLDERS;
+
+        return (
+          <div
+            key={`${holder.spex.id}-${holder.task.id}`}
+            className="contents"
+          >
+            <dt className={cn("text-muted-foreground", many && "col-span-2")}>
+              {holder.task.name}
+              {productions.size > 1 && ` (${production(holder.spex)})`}
+            </dt>
+            <dd className={cn(many && "col-span-2")}>
+              <ul className={cn(many && "columns-[10rem] gap-x-4")}>
+                {holder.people.map((person, i) => (
+                  <li
+                    key={person.id ?? i}
+                    className="break-inside-avoid"
+                  >
+                    <PersonName person={person} />
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        );
+      })}
     </dl>
   );
 }

@@ -11,12 +11,12 @@ import { runQuery } from "@/lib/graphql.server";
 
 graphql(`
   fragment ImageFields on Image {
-    id kind caption alt width height thumbnailUrl pageUrl fullUrl pageJpegUrl
+    id kind caption alt width height thumbnailUrl pageUrl fullUrl pageJpegUrl svgUrl
   }
 `);
 
 graphql(`
-  fragment PersonFields on Person { id nickname name url }
+  fragment PersonFields on Person { id nickname name firstName lastName url }
 `);
 
 graphql(`
@@ -84,7 +84,7 @@ const SpexPageQuery = graphql(`
       characters {
         id name descriptionHtml position retired
         images { ...PageImageFields }
-        playedBy { person { ...PersonFields } spex { id year revival } }
+        playedBy(spexId: $id) { person { ...PersonFields } spex { id year revival } }
         photos { ...PhotoSetFields }
       }
       scenes { id act position title place intervalAfter }
@@ -103,7 +103,7 @@ const SpexPageQuery = graphql(`
       people {
         available
         board { spex { id year revival } task { id name } people { ...PersonFields } }
-        tasks { spex { id year revival } task { id name category { id name } } people { ...PersonFields } }
+        tasks { spex { id year revival } task { id name category { id name showTitle } } people { ...PersonFields } }
         boardPhotos { ...PhotoSetFields }
       }
       links { kind title url detail }

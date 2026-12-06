@@ -1,5 +1,6 @@
 "use client";
 
+import { ArticleTitle } from "@/components/wiki/article-title";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowDown, ArrowUp, FolderTree, Lock } from "lucide-react";
@@ -7,7 +8,7 @@ import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
 import { useSave } from "@/components/wiki/editor/use-save.client";
-import { moveArticleAction, reorderChildrenAction } from "@/app/(app)/articles/actions.server";
+import { moveArticleAction, moveChoicesAction, reorderChildrenAction } from "@/app/(app)/articles/actions.server";
 
 type Choice = { id: string; title: string; parent?: { id: string } | null };
 
@@ -40,12 +41,12 @@ export function MoveArticleButton({
 }: {
   id: string;
   parentId: string | null;
-  articles: Choice[];
+  /** The articles to choose from; without them they are read when the button is pressed. */
+  articles?: Choice[];
 }) {
   const t = useTranslations("Articles");
   const { choose } = useDialogs();
   const { save, pending } = useSave();
-  const excluded = subtree(id, articles);
 
   return (
     <Button
@@ -53,9 +54,20 @@ export function MoveArticleButton({
       size="sm"
       disabled={pending}
       onClick={async () => {
+        let choices = articles;
+
+        if (!choices) {
+          const result = await moveChoicesAction();
+
+          if (!result.ok) {
+            return;
+          }
+          choices = result.data;
+        }
+        const excluded = subtree(id, choices);
         const chosen = await choose({
           title: t("moveTitle"),
-          items: articles
+          items: choices
             .filter((article) => !excluded.has(article.id) && article.id !== parentId)
             .map((article) => ({ id: article.id, label: article.title }))
             .sort((a, b) => a.label.localeCompare(b.label, "sv")),
@@ -108,7 +120,7 @@ export function ChildArticles({
             href={`/articles/${child.slug}`}
             className="wiki-heading hover:text-link text-lg font-semibold"
           >
-            {child.title}
+            <ArticleTitle title={child.title} />
           </Link>
           {child.visibility === "MEMBERS" && (
             <Badge variant="secondary">

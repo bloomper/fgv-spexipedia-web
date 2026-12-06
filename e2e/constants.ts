@@ -9,7 +9,7 @@ export const MOCK_URL = `http://localhost:${MOCK_PORT}`;
  * spexare's nickname only, and nothing of one without a nickname; members see the names too.
  */
 export const PEOPLE = [
-  { nickname: "Kalle Kula", name: "Karl Kulsson" },
-  { nickname: "Fia", name: "Sofia Fiasson" },
-  { nickname: null, name: "Hemlig Hemligsson" },
+  { nickname: "Kalle Kula", name: "Karl Kulsson", firstName: "Karl", lastName: "Kulsson" },
+  { nickname: "Fia", name: "Sofia Fiasson", firstName: "Sofia", lastName: "Fiasson" },
+  { nickname: null, name: "Hemlig Hemligsson", firstName: "Hemlig", lastName: "Hemligsson" },
 ] as const;

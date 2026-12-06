@@ -36,6 +36,24 @@ test.describe("Reading", () => {
     expect(await linksTo(page, "/spex/")).toEqual(expect.arrayContaining(["/spex/1948-bojan", "/spex/1956-napoleon"]));
   });
 
+  test("the spex list shows originals, and revivals or both when asked, in the address", async ({ page }) => {
+    await page.goto("/spex");
+    expect(await linksTo(page, "/spex/")).not.toContain("/spex/2013-lasse-maja");
+
+    await expect(page.getByRole("link", { name: "Nyuppsättningar" })).toHaveAttribute("href", "/spex?show=revivals");
+    // A fresh load: pages navigated away from stay hidden in the document, with their links
+    await page.goto("/spex?show=revivals");
+    const revivals = await linksTo(page, "/spex/");
+
+    expect(revivals).toContain("/spex/2013-lasse-maja");
+    expect(revivals).not.toContain("/spex/1948-bojan");
+
+    await page.goto("/spex?show=all&sort=title&dir=asc");
+    expect(await linksTo(page, "/spex/")).toEqual(
+      expect.arrayContaining(["/spex/1948-bojan", "/spex/2013-lasse-maja"])
+    );
+  });
+
   test("a spex page shows its sections, with the rail to them", async ({ page }) => {
     await page.goto("/spex/1948-bojan");
     await expect(page.getByRole("heading", { level: 1, name: /Bojan/ })).toBeVisible();

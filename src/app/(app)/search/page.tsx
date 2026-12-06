@@ -12,7 +12,9 @@ import { privateMetadata } from "@/lib/wiki/metadata.server";
 import { groupBy } from "@/utils/wiki";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return privateMetadata((await getTranslations("Search"))("title"));
+  const t = await getTranslations("Search");
+
+  return privateMetadata(t("title"), t("metaDescription"));
 }
 
 /**

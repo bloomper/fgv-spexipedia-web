@@ -27,9 +27,9 @@ const RECORDED = new URL("./recorded.json", import.meta.url);
 
 // The same as e2e/constants.ts
 const PEOPLE = [
-  { nickname: "Kalle Kula", name: "Karl Kulsson" },
-  { nickname: "Fia", name: "Sofia Fiasson" },
-  { nickname: null, name: "Hemlig Hemligsson" },
+  { nickname: "Kalle Kula", name: "Karl Kulsson", firstName: "Karl", lastName: "Kulsson" },
+  { nickname: "Fia", name: "Sofia Fiasson", firstName: "Sofia", lastName: "Fiasson" },
+  { nickname: null, name: "Hemlig Hemligsson", firstName: "Hemlig", lastName: "Hemligsson" },
 ];
 
 const PERSONAS = {
@@ -76,8 +76,15 @@ function keyOf(op, variables) {
 
 const personFor = (persona, person, index) =>
   isMember(persona)
-    ? { id: `spexare-${index + 1}`, nickname: person.nickname, name: person.name, url: null }
-    : { id: null, nickname: person.nickname, name: null, url: null };
+    ? {
+        id: `spexare-${index + 1}`,
+        nickname: person.nickname,
+        name: person.name,
+        firstName: person.firstName,
+        lastName: person.lastName,
+        url: null,
+      }
+    : { id: null, nickname: person.nickname, name: null, firstName: null, lastName: null, url: null };
 
 /** The sample spexare the viewer may see: visitors only those with a nickname. */
 const visiblePeople = (persona) =>
@@ -97,7 +104,11 @@ function withPeople(persona, spex) {
       tasks: [
         {
           spex: production,
-          task: { id: "task-kapellmastare", name: "Kapellmästare", category: { id: "cat-orkester", name: "Orkester" } },
+          task: {
+            id: "task-kapellmastare",
+            name: "Kapellmästare",
+            category: { id: "cat-orkester", name: "Orkester", showTitle: true },
+          },
           people: people.slice(1),
         },
       ],

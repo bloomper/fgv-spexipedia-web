@@ -29,6 +29,7 @@ import type { AuthzResult } from "@/types/auth";
 import { withPolicyAction } from "@/utils/route.server";
 import { Policies } from "@/utils/policy.server";
 import { ID } from "@/utils/ids";
+import { personLabel } from "@/utils/wiki";
 
 /*
  * The editing pages' actions. Each is held to the role the server holds it to (AUTHOR for spex page texts, images and
@@ -68,7 +69,7 @@ export async function searchSpexareAction(q: string): Promise<ActionResult<{ id:
       }
       return (await spexareSearch(q.trim().slice(0, 100))).map((person) => ({
         id: person.id ?? null,
-        label: [person.name, person.nickname && `”${person.nickname}”`].filter(Boolean).join(" "),
+        label: personLabel(person) ?? "",
       }));
     })
   );
@@ -347,4 +348,16 @@ export async function restoreArticleAction(id: string) {
 
 export async function emptyTrashAction() {
   return admin(() => edit.trashEmpty());
+}
+
+/** EDITOR. Publishes the pages of the spex given, or with null every unpublished one; how many were published. */
+export async function publishSpexPagesAction(spexIds: string[] | null) {
+  requireIds(...(spexIds ?? []));
+  return editor(() => edit.spexPagesPublish(spexIds));
+}
+
+/** AUTHOR. Publishes the articles given, or with null every unpublished one; how many were published. */
+export async function publishArticlesAction(ids: string[] | null) {
+  requireIds(...(ids ?? []));
+  return author(() => edit.articlesPublish(ids));
 }

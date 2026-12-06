@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { ArticleTitle } from "@/components/wiki/article-title";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { FilePlus, History, Lock, Pencil } from "lucide-react";
-import { getArticle, getArticles } from "@/lib/wiki/wiki.server";
+import { getArticle } from "@/lib/wiki/wiki.server";
 import { getViewer } from "@/lib/wiki/viewer.server";
 import { privateMetadata, publicMetadata } from "@/lib/wiki/metadata.server";
 import { HtmlContent } from "@/components/wiki/html-content";
@@ -14,6 +15,7 @@ import { ArticleActions } from "@/components/wiki/editor/article-actions.client"
 import { ChildArticles, MoveArticleButton } from "@/components/wiki/editor/article-tree-actions.client";
 import { Breadcrumbs, TableOfContents, TreeAround } from "@/components/wiki/article-tree";
 import { formatInstant } from "@/utils/format";
+import { htmlToText } from "@/utils/meta";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -21,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await getArticle(decodeURIComponent((await params).slug));
 
   return article && article.visibility === "PUBLIC" && article.published
-    ? publicMetadata(article.title, article.body?.slice(0, 300))
+    ? publicMetadata(article.title, htmlToText(article.html))
     : privateMetadata(article?.title ?? "Spexipedia");
 }
 
@@ -47,7 +49,6 @@ export default async function ArticlePage({ params }: Props) {
   if (article.slug !== decodeURIComponent(slug)) {
     permanentRedirect(`/articles/${article.slug}`);
   }
-  const choices = viewer.author ? ((await getArticles())?.articles ?? []) : [];
   const rail = (
     <>
       <TableOfContents toc={article.toc} />
@@ -81,7 +82,8 @@ export default async function ArticlePage({ params }: Props) {
               </Link>
             ))}
           </div>
-          <h1 className="wiki-heading text-3xl font-semibold md:text-4xl">{article.title}</h1>
+          <h1 className="wiki-heading text-3xl font-semibold md:text-4xl"><ArticleTitle title={article.title} />
+          </h1>
           <div className="flex flex-wrap items-center gap-2">
             {article.visibility === "MEMBERS" && (
               <Badge variant="secondary">
@@ -120,7 +122,6 @@ export default async function ArticlePage({ params }: Props) {
                 <MoveArticleButton
                   id={article.id}
                   parentId={article.parent?.id ?? null}
-                  articles={choices}
                 />
               )}
               {viewer.author && (
@@ -182,7 +183,7 @@ export default async function ArticlePage({ params }: Props) {
                     href={`/articles/${link.slug}`}
                     className="text-link hover:text-link/80"
                   >
-                    {link.title}
+                    <ArticleTitle title={link.title} />
                   </Link>
                 </li>
               ))}

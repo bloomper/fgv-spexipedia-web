@@ -208,23 +208,26 @@ export function RoleGrid({ views, cards }: { views: RoleView[]; cards: RoleCardD
         slides={(open?.card.arts ?? []).map((art) =>
           art.image
             ? {
-                src: art.image.pageUrl,
+                // An SVG image as it is, sharp at every zoom
+                src: art.image.svgUrl ?? art.image.pageUrl,
                 width: art.image.width,
                 height: art.image.height,
                 alt: art.image.alt,
                 description: art.caption ?? label(art.view),
-                srcSet: [
-                  {
-                    src: art.image.pageUrl,
-                    width: 1280,
-                    height: Math.round((1280 * art.image.height) / art.image.width),
-                  },
-                  {
-                    src: art.image.fullUrl,
-                    width: 2560,
-                    height: Math.round((2560 * art.image.height) / art.image.width),
-                  },
-                ],
+                srcSet: art.image.svgUrl
+                  ? undefined
+                  : [
+                      {
+                        src: art.image.pageUrl,
+                        width: 1280,
+                        height: Math.round((1280 * art.image.height) / art.image.width),
+                      },
+                      {
+                        src: art.image.fullUrl,
+                        width: 2560,
+                        height: Math.round((2560 * art.image.height) / art.image.width),
+                      },
+                    ],
               }
             : {
                 src: art.photo!.previewUrl,

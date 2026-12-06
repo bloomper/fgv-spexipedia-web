@@ -96,8 +96,8 @@ const BaseDataQuery = graphql(`
   query BaseData {
     spexCategories(includeRetired: true) { id name firstYear description retired logo { ...ImageFields } }
     spexAll(includeRetired: true) { id slug year title revival retired published parent { id } category { id name } }
-    taskCategories(includeRetired: true) { id name actorPresent instruments retired }
-    tasks(includeRetired: true) { id name board retired category { id name } }
+    taskCategories(includeRetired: true) { id name actorPresent instruments personOrder showTitle retired }
+    tasks(includeRetired: true) { id name board position retired category { id name } }
   }
 `);
 
@@ -163,7 +163,7 @@ export const baseDataMerge = (kind: BaseDataKind, id: string, intoId: string) =>
 // Spex pages ----------------------------------------------------------------------------------------------------------
 
 graphql(`
-  fragment EditCredit on Credit { name unresolved person { id nickname name } }
+  fragment EditCredit on Credit { name unresolved person { id nickname name firstName lastName } }
 `);
 
 graphql(`
@@ -378,6 +378,33 @@ export const imageTrash = (id: string) => runMutation(ImageTrash, { id });
 export const imageRestore = (id: string) => runMutation(ImageRestore, { id });
 export const trashEmpty = async () => (await runMutation(TrashEmpty, {}))?.trashEmpty ?? 0;
 export const getTrash = async () => (await runQuery(TrashQuery, {}))?.trash;
+
+const UnpublishedQuery = graphql(`
+  query Unpublished($spex: Boolean!) {
+    spexAll @include(if: $spex) { id slug year title revival published retired category { name } }
+    articles { id slug title published visibility }
+  }
+`);
+const SpexPagesPublish = graphql(`mutation SpexPagesPublish($spexIds: [ID!]) { spexPagesPublish(spexIds: $spexIds) }`);
+const ArticlesPublish = graphql(`mutation ArticlesPublish($ids: [ID!]) { articlesPublish(ids: $ids) }`);
+
+/** What is unpublished, for bulk publishing: the spex pages for editors (spex), the articles for authors. */
+export const getUnpublished = async (spex: boolean) => {
+  const data = await runQuery(UnpublishedQuery, { spex });
+
+  return data
+    ? {
+        spex: (data.spexAll ?? []).filter((s) => !s.published && !s.retired),
+        articles: data.articles.filter((article) => !article.published),
+      }
+    : null;
+};
+/** Publishes the pages of the spex given, or with null every unpublished one; how many were published. */
+export const spexPagesPublish = async (spexIds: string[] | null) =>
+  (await runMutation(SpexPagesPublish, { spexIds }))?.spexPagesPublish ?? 0;
+/** Publishes the articles given, or with null every unpublished one; how many were published. */
+export const articlesPublish = async (ids: string[] | null) =>
+  (await runMutation(ArticlesPublish, { ids }))?.articlesPublish ?? 0;
 
 export type SpexEditData = NonNullable<NonNullable<Awaited<ReturnType<typeof getSpexEdit>>>["spex"]>;
 export type BaseData = NonNullable<Awaited<ReturnType<typeof getBaseData>>>;

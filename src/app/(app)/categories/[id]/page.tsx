@@ -8,13 +8,19 @@ import { getCategory } from "@/lib/wiki/wiki.server";
 import { getViewer } from "@/lib/wiki/viewer.server";
 import { privateMetadata, publicMetadata } from "@/lib/wiki/metadata.server";
 import { Page } from "@bloomper/fgv-web-ui/shell/page-header";
+import { htmlToText } from "@/utils/meta";
 
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const category = await getCategory((await params).id);
+  const [category, t] = await Promise.all([getCategory((await params).id), getTranslations("Category")]);
 
-  return category ? publicMetadata(category.name, null, category.logo?.pageJpegUrl) : privateMetadata("Spexipedia");
+  if (!category) {
+    return privateMetadata("Spexipedia");
+  }
+  const description = htmlToText(category.descriptionHtml) || t("metaDescription", { name: category.name });
+
+  return publicMetadata(category.name, description, category.logo?.pageJpegUrl);
 }
 
 /**
