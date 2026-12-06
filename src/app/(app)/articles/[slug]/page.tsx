@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { FilePlus, History, Lock, Pencil } from "lucide-react";
-import { getArticle, getArticles } from "@/lib/wiki/wiki.server";
+import { getArticle } from "@/lib/wiki/wiki.server";
 import { getViewer } from "@/lib/wiki/viewer.server";
 import { privateMetadata, publicMetadata } from "@/lib/wiki/metadata.server";
 import { HtmlContent } from "@/components/wiki/html-content";
@@ -49,7 +49,6 @@ export default async function ArticlePage({ params }: Props) {
   if (article.slug !== decodeURIComponent(slug)) {
     permanentRedirect(`/articles/${article.slug}`);
   }
-  const choices = viewer.author ? ((await getArticles())?.articles ?? []) : [];
   const rail = (
     <>
       <TableOfContents toc={article.toc} />
@@ -123,7 +122,6 @@ export default async function ArticlePage({ params }: Props) {
                 <MoveArticleButton
                   id={article.id}
                   parentId={article.parent?.id ?? null}
-                  articles={choices}
                 />
               )}
               {viewer.author && (
