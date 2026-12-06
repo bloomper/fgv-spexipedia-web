@@ -14,6 +14,7 @@ import { ArticleActions } from "@/components/wiki/editor/article-actions.client"
 import { ChildArticles, MoveArticleButton } from "@/components/wiki/editor/article-tree-actions.client";
 import { Breadcrumbs, TableOfContents, TreeAround } from "@/components/wiki/article-tree";
 import { formatInstant } from "@/utils/format";
+import { htmlToText } from "@/utils/meta";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await getArticle(decodeURIComponent((await params).slug));
 
   return article && article.visibility === "PUBLIC" && article.published
-    ? publicMetadata(article.title, article.body?.slice(0, 300))
+    ? publicMetadata(article.title, htmlToText(article.html))
     : privateMetadata(article?.title ?? "Spexipedia");
 }
 

@@ -1,15 +1,17 @@
 import "server-only";
 
 import type { Metadata } from "next";
+import { metaText } from "@/utils/meta";
 
 const SITE = "Spexipedia";
 
 /**
- * A page anyone may see: indexed, with a preview for sharing. The image is a JPEG, which every preview reads.
+ * A page anyone may see: indexed, with a preview for sharing. The image is a JPEG, which every preview reads. The
+ * description is cut to what search engines show (`metaText`).
  */
 export function publicMetadata(title: string, description?: string | null, image?: string | null): Metadata {
   const fullTitle = `${title} – ${SITE}`;
-  const text = description?.replace(/\s+/g, " ").trim().slice(0, 200) || undefined;
+  const text = metaText(description);
 
   return {
     title: fullTitle,
@@ -27,8 +29,13 @@ export function publicMetadata(title: string, description?: string | null, image
 }
 
 /**
- * A page for members or editors: not indexed, no preview.
+ * A page for members or editors, or one not worth indexing (search): not indexed, no preview. A description only for a
+ * page visitors reach too.
  */
-export function privateMetadata(title: string): Metadata {
-  return { title: `${title} – ${SITE}`, robots: { index: false, follow: false } };
+export function privateMetadata(title: string, description?: string | null): Metadata {
+  return {
+    title: `${title} – ${SITE}`,
+    ...(description ? { description: metaText(description) } : {}),
+    robots: { index: false, follow: false },
+  };
 }
