@@ -233,11 +233,11 @@
       },
       "UPLOAD_CLEANUP": {
         "title": "Uploads",
-        "description": "Clears unfinished uploads."
+        "description": "Clears unfinished uploads and old import files."
       },
       "RETENTION": {
         "title": "Retention",
-        "description": "Removes details of users who have not logged in for 36 months."
+        "description": "Clears who-is-editing marks and applied spex packages that are no longer needed."
       }
     }
   },

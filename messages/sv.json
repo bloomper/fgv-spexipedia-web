@@ -233,11 +233,11 @@
       },
       "UPLOAD_CLEANUP": {
         "title": "Uppladdningar",
-        "description": "Rensar ofärdiga uppladdningar."
+        "description": "Rensar ofärdiga uppladdningar och gamla importfiler."
       },
       "RETENTION": {
         "title": "Gallring",
-        "description": "Tar bort uppgifter om användare som inte loggat in på 36 månader."
+        "description": "Rensar gamla markeringar om vem som redigerar och spexpaket som inte längre behövs."
       }
     }
   },
