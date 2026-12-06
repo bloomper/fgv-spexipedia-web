@@ -221,7 +221,7 @@
       },
       "LINK_CHECK": {
         "title": "Link check",
-        "description": "Checks the links to the other services."
+        "description": "Checks the links to the other applications."
       },
       "SEARCH_REBUILD": {
         "title": "Search index",
@@ -275,7 +275,6 @@
   },
   "Browse": {
     "title": "Spex",
-    "description": "Every spex with a published page, decade by decade.",
     "categories": "Spex categories",
     "decades": "Decades",
     "decade": "The {decade}s",
@@ -312,7 +311,8 @@
     "openPictures": "Show the role's pictures",
     "noPicture": "No picture: {view}",
     "hiddenPhotos": "{count, plural, one {# photo} other {# photos}} your account cannot reach in Spexgram",
-    "melody": "tune: {title} ({artist})",
+    "melody": "tune: {title}",
+    "melodyBy": "tune: {title} ({artist})",
     "sungBy": "Sung by {names}",
     "pager": "Previous and next spex",
     "previousSpex": "Previous spex",
@@ -348,7 +348,6 @@
     },
     "openBook": "Open in Spexarkivet",
     "bookVolume": "vol. {volume}",
-    "allMaterial": "Everything about the spex in FGV's other services:",
     "embeds": {
       "openVideo": "Open in Spexflix",
       "videoFailed": "The video could not be played. Reload the page and try again.",
@@ -497,7 +496,7 @@
     "preview": "Preview",
     "previewFailed": "The preview failed.",
     "help": "Markdown: **bold**, *italic*, # heading, - list, tables. [[Title]] links to an article.",
-    "appLink": "Link to another service",
+    "appLink": "Link to another application",
     "appLinkAddress": "The address of the page in Spexify, Spexflix, Spexgram or Spexarkivet",
     "appLinkNext": "Next",
     "appLinkText": "Link text",
@@ -678,7 +677,7 @@
       }
     },
     "sectionOrder": {
-      "DEFAULT": "The page has the default order. Change it here, or add sections from the other services.",
+      "DEFAULT": "The page has the default order. Change it here, or add sections from the other applications.",
       "OWN": "The page has an order of its own. Sections added later go after the one before them in the default order.",
       "ORIGINAL": "The revival shows its original’s order until it has its own; save here to give it one."
     },
@@ -695,14 +694,14 @@
     "sectionTitle": "Own heading",
     "sectionStart": "Start at (m:ss)",
     "sectionShows": "Shows “{title}”",
-    "sectionNotFound": "Not found: the material was removed or unpublished, or the service does not answer.",
+    "sectionNotFound": "Not found: the material was removed or unpublished, or the application does not answer.",
     "sectionSomeItems": "Chosen photos of the album",
     "sectionWholeAlbum": "The whole album (choose photos to show some)",
-    "sectionAdd": "Add from another service",
+    "sectionAdd": "Add from another application",
     "sectionAddIt": "Add",
     "sectionDefault": "Use the default order",
     "sectionDefaultTitle": "Go back to the default order?",
-    "sectionDefaultText": "The page’s own order is removed, with the sections from other services it added.",
+    "sectionDefaultText": "The page’s own order is removed, with the sections from other applications it added.",
     "sectionAddressWrong": "The address leads to nothing a section of the kind {kind} can show.",
     "sectionPickMaterial": "Choose something to show, or paste an address.",
     "sectionSavedFirst": "shown once you have saved",
@@ -710,7 +709,7 @@
     "sectionMaterialLabel": "The spex’s material there",
     "sectionNoMaterial": "Nothing you have access to",
     "sectionChoose": "Choose …",
-    "sectionAddress": "… or an address from the service",
+    "sectionAddress": "… or an address from the application",
     "sectionAddressHelp": "E.g. a video in Spexflix (with ?t= for where it starts), an album in Spexgram or Spexify, or a document in Spexarkivet."
   },
   "BaseData": {
@@ -726,7 +725,7 @@
     "merge": "Merge",
     "mergeTitle": "Merge {label} into…",
     "mergeConfirm": "Merge for good?",
-    "mergeConfirmText": "The other services move their references to the one chosen. It cannot be undone.",
+    "mergeConfirmText": "The other applications move their references to the one chosen. It cannot be undone.",
     "save": "Save",
     "cancel": "Cancel",
     "logo": "Logo",
@@ -786,7 +785,7 @@
   },
   "AdminConsumers": {
     "title": "Change recipients",
-    "description": "The services that copy base data. Each reads the change feed itself; those with an address are also told after every change.",
+    "description": "The applications that copy base data. Each reads the change feed itself; those with an address are also told after every change.",
     "add": "New recipient",
     "disabled": "Disabled",
     "lag": "{count} unread changes",
@@ -882,7 +881,7 @@
       "ARCHIVE_DOCUMENT": "Document in Spexarkivet"
     },
     "content": "Content",
-    "contentHelp": "A new image section gets an image kind of the same name. Sections from other services are added on each spex page.",
+    "contentHelp": "A new image section gets an image kind of the same name. Sections from other applications are added on each spex page.",
     "subtitleSv": "Subtitle in Swedish",
     "subtitleEn": "Subtitle in English",
     "imageKindsOf": "Image section {section}",
@@ -903,7 +902,7 @@
   },
   "AdminSections": {
     "title": "Sections",
-    "description": "The sections of the spex pages. The order here is the pages’ default order; a spex page may have its own. Image sections and sections from the other services can be added and deleted; each of the others exists once.",
+    "description": "The sections of the spex pages. The order here is the pages’ default order; a spex page may have its own. Image sections and sections from the other applications can be added and deleted; each of the others exists once.",
     "imageKinds": "The image kinds of each image section are under",
     "imageKindsLink": "Kinds → Images"
   },

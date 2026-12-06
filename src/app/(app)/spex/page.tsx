@@ -20,7 +20,7 @@ const DEFAULT: SortChoice<(typeof FIELDS)[number]> = { field: "year", dir: "asc"
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Browse");
 
-  return publicMetadata(t("title"), t("description"));
+  return publicMetadata(t("title"));
 }
 
 /**
@@ -63,10 +63,7 @@ export default async function BrowsePage({ searchParams }: Props) {
       variant="content"
       className="mx-auto w-full max-w-7xl"
     >
-      <PageHeader
-        title={t("title")}
-        description={t("description")}
-      />
+      <PageHeader title={t("title")} />
       <div className="space-y-3">
         {(data?.spexCategories ?? []).length > 0 && (
           <nav

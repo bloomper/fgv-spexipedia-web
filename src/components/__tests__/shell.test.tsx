@@ -225,10 +225,11 @@ describe("the shell", () => {
     expect(screen.getByRole("link", { name: /Lasse-Maja/ })).toHaveAttribute("href", "/spex/1984-lasse-maja");
     expect(screen.getByText("revival")).toBeInTheDocument();
     expect(screen.getByText("unpublished")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Bertil Basson ”Basen”" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Bertil ”Basen” Basson" })).toHaveAttribute(
       "href",
       "https://register/spexare/p1"
     );
+    expect(document.querySelector("[data-nickname]")).toHaveTextContent("”Basen”");
     expect(screen.getByTestId("people").textContent).toBe("Cellan, Fiolen");
     expect(screen.getByTestId("credits").textContent).toBe("Benny Andersson, Evita");
   });

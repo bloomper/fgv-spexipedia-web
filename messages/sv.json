@@ -221,7 +221,7 @@
       },
       "LINK_CHECK": {
         "title": "Länkkontroll",
-        "description": "Kontrollerar länkarna till de andra tjänsterna."
+        "description": "Kontrollerar länkarna till de andra applikationerna."
       },
       "SEARCH_REBUILD": {
         "title": "Sökindex",
@@ -275,7 +275,6 @@
   },
   "Browse": {
     "title": "Spex",
-    "description": "Alla spex med en publicerad sida, decennium för decennium.",
     "categories": "Spexkategorier",
     "decades": "Decennier",
     "decade": "{decade}-talet",
@@ -312,7 +311,8 @@
     "openPictures": "Visa rollens bilder",
     "noPicture": "Ingen bild: {view}",
     "hiddenPhotos": "{count, plural, one {# foto} other {# foton}} som ditt konto inte når i Spexgram",
-    "melody": "mel. {title} ({artist})",
+    "melody": "mel. {title}",
+    "melodyBy": "mel. {title} ({artist})",
     "sungBy": "Sjungs av {names}",
     "pager": "Föregående och nästa spex",
     "previousSpex": "Föregående spex",
@@ -348,7 +348,6 @@
     },
     "openBook": "Öppna i Spexarkivet",
     "bookVolume": "del {volume}",
-    "allMaterial": "Allt om spexet i FGV:s andra tjänster:",
     "embeds": {
       "openVideo": "Öppna i Spexflix",
       "videoFailed": "Videon kunde inte spelas. Ladda om sidan och försök igen.",
@@ -497,7 +496,7 @@
     "preview": "Förhandsvisa",
     "previewFailed": "Förhandsvisningen misslyckades.",
     "help": "Markdown: **fet**, *kursiv*, # rubrik, - lista, tabeller. [[Titel]] länkar till en artikel.",
-    "appLink": "Länk till annan tjänst",
+    "appLink": "Länk till annan applikation",
     "appLinkAddress": "Adressen till sidan i Spexify, Spexflix, Spexgram eller Spexarkivet",
     "appLinkNext": "Nästa",
     "appLinkText": "Länktext",
@@ -678,7 +677,7 @@
       }
     },
     "sectionOrder": {
-      "DEFAULT": "Sidan har standardordningen. Ändra den här, eller lägg till sektioner från de andra tjänsterna.",
+      "DEFAULT": "Sidan har standardordningen. Ändra den här, eller lägg till sektioner från de andra applikationerna.",
       "OWN": "Sidan har en egen ordning. Sektioner som läggs till senare hamnar efter den som kommer före dem i standardordningen.",
       "ORIGINAL": "Nyuppsättningen visar originalets ordning tills den får en egen; spara här för att ge den en."
     },
@@ -695,14 +694,14 @@
     "sectionTitle": "Egen rubrik",
     "sectionStart": "Börja vid (m:ss)",
     "sectionShows": "Visar ”{title}”",
-    "sectionNotFound": "Hittas inte: materialet är borttaget eller opublicerat, eller tjänsten svarar inte.",
+    "sectionNotFound": "Hittas inte: materialet är borttaget eller opublicerat, eller applikationen svarar inte.",
     "sectionSomeItems": "Valda bilder ur albumet",
     "sectionWholeAlbum": "Hela albumet (välj bilder för att visa några)",
-    "sectionAdd": "Lägg till från en annan tjänst",
+    "sectionAdd": "Lägg till från en annan applikation",
     "sectionAddIt": "Lägg till",
     "sectionDefault": "Använd standardordningen",
     "sectionDefaultTitle": "Gå tillbaka till standardordningen?",
-    "sectionDefaultText": "Sidans egen ordning tas bort, med de sektioner från andra tjänster den har lagt till.",
+    "sectionDefaultText": "Sidans egen ordning tas bort, med de sektioner från andra applikationer den har lagt till.",
     "sectionAddressWrong": "Adressen leder inte till något som en sektion av typen {kind} kan visa.",
     "sectionPickMaterial": "Välj något att visa, eller klistra in en adress.",
     "sectionSavedFirst": "visas när du har sparat",
@@ -710,7 +709,7 @@
     "sectionMaterialLabel": "Spexets material där",
     "sectionNoMaterial": "Inget du har tillgång till",
     "sectionChoose": "Välj …",
-    "sectionAddress": "… eller en adress från tjänsten",
+    "sectionAddress": "… eller en adress från applikationen",
     "sectionAddressHelp": "T.ex. en video i Spexflix (med ?t= för var den börjar), ett album i Spexgram eller Spexify, eller ett dokument i Spexarkivet."
   },
   "BaseData": {
@@ -726,7 +725,7 @@
     "merge": "Slå ihop",
     "mergeTitle": "Slå ihop {label} med…",
     "mergeConfirm": "Slå ihop för gott?",
-    "mergeConfirmText": "De andra tjänsterna flyttar sina hänvisningar till den valda. Det kan inte ångras.",
+    "mergeConfirmText": "De andra applikationerna flyttar sina hänvisningar till den valda. Det kan inte ångras.",
     "save": "Spara",
     "cancel": "Avbryt",
     "logo": "Logotyp",
@@ -786,7 +785,7 @@
   },
   "AdminConsumers": {
     "title": "Mottagare av ändringar",
-    "description": "Tjänsterna som kopierar basdata. Var och en läser ändringsflödet själv; de med en adress meddelas också efter varje ändring.",
+    "description": "Applikationerna som kopierar basdata. Var och en läser ändringsflödet själv; de med en adress meddelas också efter varje ändring.",
     "add": "Ny mottagare",
     "disabled": "Avstängd",
     "lag": "{count} olästa ändringar",
@@ -882,7 +881,7 @@
       "ARCHIVE_DOCUMENT": "Dokument i Spexarkivet"
     },
     "content": "Innehåll",
-    "contentHelp": "En ny bildsektion får en bildsort med samma namn. Sektioner från andra tjänster läggs till på varje spexsida för sig.",
+    "contentHelp": "En ny bildsektion får en bildsort med samma namn. Sektioner från andra applikationer läggs till på varje spexsida för sig.",
     "subtitleSv": "Underrubrik på svenska",
     "subtitleEn": "Underrubrik på engelska",
     "imageKindsOf": "Bildsektionen {section}",
@@ -903,7 +902,7 @@
   },
   "AdminSections": {
     "title": "Sektioner",
-    "description": "Sektionerna på spexsidorna. Ordningen här är sidornas standardordning; en spexsida kan få en egen. Bildsektioner och sektioner från de andra tjänsterna kan läggas till och tas bort; de andra finns en gång var.",
+    "description": "Sektionerna på spexsidorna. Ordningen här är sidornas standardordning; en spexsida kan få en egen. Bildsektioner och sektioner från de andra applikationerna kan läggas till och tas bort; de andra finns en gång var.",
     "imageKinds": "Bildsorterna i varje bildsektion finns under",
     "imageKindsLink": "Sorter → Bilder"
   },
