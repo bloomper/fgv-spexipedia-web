@@ -28,6 +28,20 @@ describe("people on pages", () => {
     expect(personLabel({ name: "Cher", nickname: "Diva" })).toBe("Cher ”Diva”");
   });
 
+  it("takes the given names and the surname as the server sends them apart", () => {
+    expect(
+      personNameParts({ name: "Anna Maria van der Berg", firstName: "Anna Maria", lastName: "van der Berg", nickname: "Ankan" })
+    ).toEqual({ first: "Anna Maria", nicknames: ["Ankan"], last: "van der Berg" });
+    // Where the last word would be wrong
+    expect(personLabel({ name: "Lars Erik Lind Holm", firstName: "Lars Erik", lastName: "Lind Holm", nickname: "Lasse" })).toBe(
+      "Lars Erik ”Lasse” Lind Holm"
+    );
+    expect(personLabel({ name: "Lars Erik Lind Holm", nickname: "Lasse" })).toBe("Lars Erik Lind ”Lasse” Holm");
+    expect(personLabel({ firstName: "Lars Erik", lastName: "Lind Holm", nickname: "lind" })).toBe("Lars Erik Lind Holm");
+    expect(personLabel({ firstName: null, lastName: "Cher", nickname: "Diva" })).toBe("Cher ”Diva”");
+    expect(personLabel({ firstName: " ", lastName: "", name: "Bertil Basson", nickname: "Basen" })).toBe("Bertil ”Basen” Basson");
+  });
+
   it("leaves out a nickname that only repeats the given name or the surname", () => {
     expect(personLabel({ name: "Bertil Basson", nickname: "bertil" })).toBe("Bertil Basson");
     expect(personLabel({ name: "Bertil Basson", nickname: " BASSON " })).toBe("Bertil Basson");

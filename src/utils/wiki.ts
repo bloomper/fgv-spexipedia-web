@@ -2,7 +2,14 @@
  * Small helpers the wiki's pages share, for server and client alike.
  */
 
-export type PersonLike = { id?: string | null; nickname?: string | null; name?: string | null; url?: string | null };
+export type PersonLike = {
+  id?: string | null;
+  nickname?: string | null;
+  name?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  url?: string | null;
+};
 export type CreditLike = { name?: string | null; person?: PersonLike | null };
 
 /** Words that belong to the surname that follows them ("von Essen", "af Klint"). */
@@ -12,25 +19,42 @@ const same = (a: string, b: string) => a.trim().toLocaleLowerCase("sv") === b.tr
 
 /**
  * A spexare's name split for showing: the given names, the nicknames to put between them and the surname, and the
- * surname. The server sends the whole name in one string, so the surname is its last word (with a particle such as
- * "von" before it). The nickname field may hold several nicknames, comma separated; each is shown on its own, and one
- * that only repeats a given name or the surname is left out. Visitors get no name, only the nicknames. Null when
+ * surname. The server sends the given names and the surname apart (`firstName`, `lastName`, from Spexregister); when
+ * it sends only the whole name, the surname is taken as its last word (with a particle such as "von" before it). The
+ * nickname field may hold several nicknames, comma separated; each is shown on its own, and one that only repeats a
+ * given name or the surname is left out. Visitors get no name, only the nicknames. Null when
  * there is nothing to show.
  */
 export type PersonNameParts = { first: string | null; nicknames: string[]; last: string | null };
 
-export function personNameParts(person: PersonLike | null | undefined): PersonNameParts | null {
-  if (!person) {
-    return null;
+const wordsOf = (text: string | null | undefined) => (text ?? "").trim().split(/\s+/).filter(Boolean);
+
+/** The given names and the surname: as the server sends them apart, else guessed from the whole name. */
+function splitName(person: PersonLike): { first: string | null; last: string | null; words: string[] } {
+  const given = wordsOf(person.firstName);
+  const surname = wordsOf(person.lastName);
+
+  if (given.length > 0 || surname.length > 0) {
+    // A surname alone is shown as the name
+    return given.length > 0
+      ? { first: given.join(" "), last: surname.join(" ") || null, words: [...given, ...surname] }
+      : { first: surname.join(" "), last: null, words: surname };
   }
-  const words = (person.name ?? "").trim().split(/\s+/).filter(Boolean);
+
+  const words = wordsOf(person.name);
   let split = words.length > 1 ? words.length - 1 : words.length;
 
   while (split > 1 && SURNAME_PARTICLES.has(words[split - 1].toLocaleLowerCase("sv"))) {
     split--;
   }
-  const first = words.slice(0, split).join(" ") || null;
-  const last = words.slice(split).join(" ") || null;
+  return { first: words.slice(0, split).join(" ") || null, last: words.slice(split).join(" ") || null, words };
+}
+
+export function personNameParts(person: PersonLike | null | undefined): PersonNameParts | null {
+  if (!person) {
+    return null;
+  }
+  const { first, last, words } = splitName(person);
   const names = [first, last, ...words].filter((name): name is string => !!name);
   const nicknames: string[] = [];
 

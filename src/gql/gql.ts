@@ -65,7 +65,7 @@ type Documents = {
     "mutation TaskUpdate($id: ID!, $input: TaskInput!) { taskUpdate(id: $id, input: $input) { id } }": typeof types.TaskUpdateDocument,
     "mutation BaseDataRetire($kind: BaseDataKind!, $id: ID!, $retired: Boolean!) { baseDataRetire(kind: $kind, id: $id, retired: $retired) }": typeof types.BaseDataRetireDocument,
     "mutation BaseDataMerge($kind: BaseDataKind!, $id: ID!, $intoId: ID!) { baseDataMerge(kind: $kind, id: $id, intoId: $intoId) }": typeof types.BaseDataMergeDocument,
-    "\n  fragment EditCredit on Credit { name unresolved person { id nickname name } }\n": typeof types.EditCreditFragmentDoc,
+    "\n  fragment EditCredit on Credit { name unresolved person { id nickname name firstName lastName } }\n": typeof types.EditCreditFragmentDoc,
     "\n  fragment EditKind on Kind { id name retired valueType }\n": typeof types.EditKindFragmentDoc,
     "\n  query EditKinds {\n    numberKinds: kinds(type: NUMBER, includeRetired: true) { ...EditKind }\n    creditKinds: kinds(type: CREDIT, includeRetired: true) { ...EditKind }\n    factKinds: kinds(type: FACT, includeRetired: true) { ...EditKind }\n    characterImageKinds: kinds(type: IMAGE, use: CHARACTER, includeRetired: true) { ...EditKind }\n    sectionKinds: kinds(type: SECTION, includeRetired: true) { ...EditKind content imageKinds { ...EditKind } }\n  }\n": typeof types.EditKindsDocument,
     "\n  query SpexEdit($id: ID!) {\n    spex(id: $id) {\n      id slug year title revival retired published\n      category { id }\n      revivals { id year retired }\n      parent { id slug title year revivals { id year retired } characters { id name } scenes { id act position title } numbers { id act position title } }\n      poster { ...ImageFields }\n      revivalChanges { kind recordId cut act position }\n      completeness { share sections { section share items { item filled } } }\n      page {\n        premiere introduction shortDescription description synopsis vestDescription published\n        revisionIds { introduction description synopsis }\n        facts { kind { id } value }\n        vestWornBy { ...EditCredit }\n        rebus { ...ImageFields }\n        rebusSolution { ...ImageFields }\n        groupPhotos: photos(section: GROUP) { ...PhotoSetFields }\n        boardPhotos: photos(section: BOARD) { ...PhotoSetFields }\n        history { ...RevisionFields }\n      }\n      links { kind title url detail }\n      records { id title year }\n      sectionOrder\n      sections(includeHidden: true) {\n        id content title ownTitle hidden refId itemIds startSeconds\n        kind { id name content }\n        images { ...PageImageFields }\n        video { title access }\n        photos { title }\n        record { title }\n        document { title access }\n      }\n      characters { id name description position retired images { ...PageImageFields } photos { ...PhotoSetFields } spex { id } }\n      scenes { id act position title place intervalAfter spex { id } }\n      numbers {\n        id act position title originalTitle originalArtist fromWork firstLine retired spex { id }\n        kind { id }\n        credits { kind { id } position credit { ...EditCredit } }\n        characters { id }\n      }\n    }\n  }\n": typeof types.SpexEditDocument,
@@ -105,7 +105,7 @@ type Documents = {
     "mutation SpexPagesPublish($spexIds: [ID!]) { spexPagesPublish(spexIds: $spexIds) }": typeof types.SpexPagesPublishDocument,
     "mutation ArticlesPublish($ids: [ID!]) { articlesPublish(ids: $ids) }": typeof types.ArticlesPublishDocument,
     "\n  fragment ImageFields on Image {\n    id kind caption alt width height thumbnailUrl pageUrl fullUrl pageJpegUrl\n  }\n": typeof types.ImageFieldsFragmentDoc,
-    "\n  fragment PersonFields on Person { id nickname name url }\n": typeof types.PersonFieldsFragmentDoc,
+    "\n  fragment PersonFields on Person { id nickname name firstName lastName url }\n": typeof types.PersonFieldsFragmentDoc,
     "\n  fragment CreditFields on Credit { name person { ...PersonFields } }\n": typeof types.CreditFieldsFragmentDoc,
     "\n  fragment PhotoSetFields on PhotoSet {\n    hiddenCount available itemIds\n    photos { itemId caption thumbnailUrl previewUrl width height url public video videoUrl }\n  }\n": typeof types.PhotoSetFieldsFragmentDoc,
     "\n  fragment SpexTile on Spex {\n    id slug year title revival published retired\n    category { id name }\n    poster { ...ImageFields }\n  }\n": typeof types.SpexTileFragmentDoc,
@@ -183,7 +183,7 @@ const documents: Documents = {
     "mutation TaskUpdate($id: ID!, $input: TaskInput!) { taskUpdate(id: $id, input: $input) { id } }": types.TaskUpdateDocument,
     "mutation BaseDataRetire($kind: BaseDataKind!, $id: ID!, $retired: Boolean!) { baseDataRetire(kind: $kind, id: $id, retired: $retired) }": types.BaseDataRetireDocument,
     "mutation BaseDataMerge($kind: BaseDataKind!, $id: ID!, $intoId: ID!) { baseDataMerge(kind: $kind, id: $id, intoId: $intoId) }": types.BaseDataMergeDocument,
-    "\n  fragment EditCredit on Credit { name unresolved person { id nickname name } }\n": types.EditCreditFragmentDoc,
+    "\n  fragment EditCredit on Credit { name unresolved person { id nickname name firstName lastName } }\n": types.EditCreditFragmentDoc,
     "\n  fragment EditKind on Kind { id name retired valueType }\n": types.EditKindFragmentDoc,
     "\n  query EditKinds {\n    numberKinds: kinds(type: NUMBER, includeRetired: true) { ...EditKind }\n    creditKinds: kinds(type: CREDIT, includeRetired: true) { ...EditKind }\n    factKinds: kinds(type: FACT, includeRetired: true) { ...EditKind }\n    characterImageKinds: kinds(type: IMAGE, use: CHARACTER, includeRetired: true) { ...EditKind }\n    sectionKinds: kinds(type: SECTION, includeRetired: true) { ...EditKind content imageKinds { ...EditKind } }\n  }\n": types.EditKindsDocument,
     "\n  query SpexEdit($id: ID!) {\n    spex(id: $id) {\n      id slug year title revival retired published\n      category { id }\n      revivals { id year retired }\n      parent { id slug title year revivals { id year retired } characters { id name } scenes { id act position title } numbers { id act position title } }\n      poster { ...ImageFields }\n      revivalChanges { kind recordId cut act position }\n      completeness { share sections { section share items { item filled } } }\n      page {\n        premiere introduction shortDescription description synopsis vestDescription published\n        revisionIds { introduction description synopsis }\n        facts { kind { id } value }\n        vestWornBy { ...EditCredit }\n        rebus { ...ImageFields }\n        rebusSolution { ...ImageFields }\n        groupPhotos: photos(section: GROUP) { ...PhotoSetFields }\n        boardPhotos: photos(section: BOARD) { ...PhotoSetFields }\n        history { ...RevisionFields }\n      }\n      links { kind title url detail }\n      records { id title year }\n      sectionOrder\n      sections(includeHidden: true) {\n        id content title ownTitle hidden refId itemIds startSeconds\n        kind { id name content }\n        images { ...PageImageFields }\n        video { title access }\n        photos { title }\n        record { title }\n        document { title access }\n      }\n      characters { id name description position retired images { ...PageImageFields } photos { ...PhotoSetFields } spex { id } }\n      scenes { id act position title place intervalAfter spex { id } }\n      numbers {\n        id act position title originalTitle originalArtist fromWork firstLine retired spex { id }\n        kind { id }\n        credits { kind { id } position credit { ...EditCredit } }\n        characters { id }\n      }\n    }\n  }\n": types.SpexEditDocument,
@@ -223,7 +223,7 @@ const documents: Documents = {
     "mutation SpexPagesPublish($spexIds: [ID!]) { spexPagesPublish(spexIds: $spexIds) }": types.SpexPagesPublishDocument,
     "mutation ArticlesPublish($ids: [ID!]) { articlesPublish(ids: $ids) }": types.ArticlesPublishDocument,
     "\n  fragment ImageFields on Image {\n    id kind caption alt width height thumbnailUrl pageUrl fullUrl pageJpegUrl\n  }\n": types.ImageFieldsFragmentDoc,
-    "\n  fragment PersonFields on Person { id nickname name url }\n": types.PersonFieldsFragmentDoc,
+    "\n  fragment PersonFields on Person { id nickname name firstName lastName url }\n": types.PersonFieldsFragmentDoc,
     "\n  fragment CreditFields on Credit { name person { ...PersonFields } }\n": types.CreditFieldsFragmentDoc,
     "\n  fragment PhotoSetFields on PhotoSet {\n    hiddenCount available itemIds\n    photos { itemId caption thumbnailUrl previewUrl width height url public video videoUrl }\n  }\n": types.PhotoSetFieldsFragmentDoc,
     "\n  fragment SpexTile on Spex {\n    id slug year title revival published retired\n    category { id name }\n    poster { ...ImageFields }\n  }\n": types.SpexTileFragmentDoc,
@@ -471,7 +471,7 @@ export function graphql(source: "mutation BaseDataMerge($kind: BaseDataKind!, $i
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  fragment EditCredit on Credit { name unresolved person { id nickname name } }\n"): (typeof documents)["\n  fragment EditCredit on Credit { name unresolved person { id nickname name } }\n"];
+export function graphql(source: "\n  fragment EditCredit on Credit { name unresolved person { id nickname name firstName lastName } }\n"): (typeof documents)["\n  fragment EditCredit on Credit { name unresolved person { id nickname name firstName lastName } }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -631,7 +631,7 @@ export function graphql(source: "\n  fragment ImageFields on Image {\n    id kin
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  fragment PersonFields on Person { id nickname name url }\n"): (typeof documents)["\n  fragment PersonFields on Person { id nickname name url }\n"];
+export function graphql(source: "\n  fragment PersonFields on Person { id nickname name firstName lastName url }\n"): (typeof documents)["\n  fragment PersonFields on Person { id nickname name firstName lastName url }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

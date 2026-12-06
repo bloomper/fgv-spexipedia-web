@@ -16,7 +16,7 @@ graphql(`
 `);
 
 graphql(`
-  fragment PersonFields on Person { id nickname name url }
+  fragment PersonFields on Person { id nickname name firstName lastName url }
 `);
 
 graphql(`

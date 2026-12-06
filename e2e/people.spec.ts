@@ -2,7 +2,7 @@ import { BASE_URL, PEOPLE } from "./constants";
 import { acceptCookies, expect, linksTo, test } from "./fixtures";
 
 // The whole names, and the surnames alone: a member sees the nickname between the given name and the surname
-const NAMES = PEOPLE.flatMap((person) => [person.name, person.name.split(" ").at(-1)!]);
+const NAMES = PEOPLE.flatMap((person) => [person.name, person.lastName]);
 
 /**
  * The spec's rule for people on public pages (5.3): visitors see published spexare by nickname only, and nothing of

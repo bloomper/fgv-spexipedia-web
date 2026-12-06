@@ -163,7 +163,7 @@ export const baseDataMerge = (kind: BaseDataKind, id: string, intoId: string) =>
 // Spex pages ----------------------------------------------------------------------------------------------------------
 
 graphql(`
-  fragment EditCredit on Credit { name unresolved person { id nickname name } }
+  fragment EditCredit on Credit { name unresolved person { id nickname name firstName lastName } }
 `);
 
 graphql(`
