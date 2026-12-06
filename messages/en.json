@@ -757,7 +757,19 @@
       "task-categories": "New task category",
       "tasks": "New task"
     },
-    "revivals": "{count, plural, one {# revival} other {# revivals}}"
+    "revivals": "{count, plural, one {# revival} other {# revivals}}",
+    "showTitle": "Show the name as a heading on spex pages",
+    "noTitle": "No heading",
+    "personOrder": "Order on spex pages",
+    "personOrderHelp": "Visitors see nicknames only, in alphabetical order. The last name is the name's last word.",
+    "personOrders": {
+      "TASK_LAST_NAME": "By task, then last name",
+      "TASK_FIRST_NAME": "By task, then first name",
+      "LAST_NAME": "Last name",
+      "FIRST_NAME": "First name"
+    },
+    "position": "Position",
+    "positionHelp": "Spex pages show the tasks of a task category by position, then name."
   },
   "AdminRedirects": {
     "title": "Redirects",

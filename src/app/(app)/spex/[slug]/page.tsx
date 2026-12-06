@@ -343,14 +343,15 @@ export default async function SpexPage({ params }: Props) {
               <p className="text-muted-foreground text-sm">{t("peopleUnavailable")}</p>
             ) : (
               <div className="grid gap-6 md:grid-cols-2">
-                {groupBy(spex.people.tasks, (holder) => holder.task.category?.name ?? "").map(([category, holders]) => (
+                {/* A group per task category, in the server's order; a category without showTitle has no heading */}
+                {groupBy(spex.people.tasks, (holder) => holder.task.category?.id ?? "").map(([id, holders]) => (
                   <div
-                    key={category}
+                    key={id}
                     className="space-y-2"
                   >
-                    {category && (
+                    {holders[0].task.category?.showTitle !== false && holders[0].task.category?.name && (
                       <h3 className="text-muted-foreground text-sm font-semibold tracking-[0.15em] uppercase">
-                        {category}
+                        {holders[0].task.category.name}
                       </h3>
                     )}
                     <Holders

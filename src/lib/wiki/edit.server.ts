@@ -96,8 +96,8 @@ const BaseDataQuery = graphql(`
   query BaseData {
     spexCategories(includeRetired: true) { id name firstYear description retired logo { ...ImageFields } }
     spexAll(includeRetired: true) { id slug year title revival retired published parent { id } category { id name } }
-    taskCategories(includeRetired: true) { id name actorPresent instruments retired }
-    tasks(includeRetired: true) { id name board retired category { id name } }
+    taskCategories(includeRetired: true) { id name actorPresent instruments personOrder showTitle retired }
+    tasks(includeRetired: true) { id name board position retired category { id name } }
   }
 `);
 

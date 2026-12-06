@@ -97,7 +97,11 @@ function withPeople(persona, spex) {
       tasks: [
         {
           spex: production,
-          task: { id: "task-kapellmastare", name: "Kapellmästare", category: { id: "cat-orkester", name: "Orkester" } },
+          task: {
+            id: "task-kapellmastare",
+            name: "Kapellmästare",
+            category: { id: "cat-orkester", name: "Orkester", showTitle: true },
+          },
           people: people.slice(1),
         },
       ],

@@ -25,7 +25,7 @@ import {
   saveTaskCategoryAction,
 } from "@/app/(app)/manage/actions.server";
 import type { BaseData } from "@/lib/wiki/edit.server";
-import type { BaseDataKind } from "@/gql/graphql";
+import type { BaseDataKind, PersonOrder } from "@/gql/graphql";
 import { cn } from "@/utils/utils";
 import { categoryYears } from "@/utils/spex-years";
 
@@ -430,6 +430,9 @@ function SpexForm({
   );
 }
 
+/** The orders a spex page can show a task category's people in; the first is the default. */
+const PERSON_ORDERS: PersonOrder[] = ["TASK_LAST_NAME", "TASK_FIRST_NAME", "LAST_NAME", "FIRST_NAME"];
+
 function TaskCategoryForm({ category, done }: { category?: BaseData["taskCategories"][number]; done: () => void }) {
   const t = useTranslations("BaseData");
   const { save, pending } = useSave();
@@ -437,6 +440,8 @@ function TaskCategoryForm({ category, done }: { category?: BaseData["taskCategor
     name: category?.name ?? "",
     actorPresent: category?.actorPresent ?? false,
     instruments: category?.instruments ?? false,
+    personOrder: category?.personOrder ?? ("TASK_LAST_NAME" satisfies PersonOrder),
+    showTitle: category?.showTitle ?? true,
   });
 
   return (
@@ -471,6 +476,30 @@ function TaskCategoryForm({ category, done }: { category?: BaseData["taskCategor
         />{" "}
         {t("instruments")}
       </label>
+      <label className="flex items-center gap-2 text-sm">
+        <Checkbox
+          checked={values.showTitle}
+          onCheckedChange={(checked) => setValues({ ...values, showTitle: !!checked })}
+        />{" "}
+        {t("showTitle")}
+      </label>
+      <Label className="flex-col items-start">
+        {t("personOrder")}
+        <NativeSelect
+          value={values.personOrder}
+          onChange={(event) => setValues({ ...values, personOrder: event.target.value as PersonOrder })}
+        >
+          {PERSON_ORDERS.map((order) => (
+            <NativeSelectOption
+              key={order}
+              value={order}
+            >
+              {t(`personOrders.${order}`)}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+        <span className="text-muted-foreground text-xs font-normal">{t("personOrderHelp")}</span>
+      </Label>
       <Buttons
         pending={pending}
         onCancel={done}
@@ -494,6 +523,7 @@ function TaskForm({
     name: task?.name ?? "",
     categoryId: task?.category?.id ?? categories[0]?.id ?? "",
     board: task?.board ?? false,
+    position: String(task?.position ?? 0),
   });
 
   return (
@@ -501,12 +531,20 @@ function TaskForm({
       className={box}
       onSubmit={async (event) => {
         event.preventDefault();
-        if (await save(() => saveTaskAction(task?.id ?? null, { ...values, name: values.name.trim() }))) {
+        if (
+          await save(() =>
+            saveTaskAction(task?.id ?? null, {
+              ...values,
+              name: values.name.trim(),
+              position: Number.parseInt(values.position, 10) || 0,
+            })
+          )
+        ) {
           done();
         }
       }}
     >
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_6rem]">
         <Label className="flex-col items-start">
           {t("name")}
           <Input
@@ -534,7 +572,19 @@ function TaskForm({
               ))}
           </NativeSelect>
         </Label>
+        <Label className="flex-col items-start">
+          {t("position")}
+          <Input
+            type="number"
+            min={0}
+            max={9999}
+            step={1}
+            value={values.position}
+            onChange={(event) => setValues({ ...values, position: event.target.value })}
+          />
+        </Label>
       </div>
+      <p className="text-muted-foreground text-xs">{t("positionHelp")}</p>
       <label className="flex items-center gap-2 text-sm">
         <Checkbox
           checked={values.board}
@@ -696,6 +746,8 @@ export function BaseDataManager({
               <>
                 {c.actorPresent && <Badge variant="secondary">{t("actorPresent")}</Badge>}
                 {c.instruments && <Badge variant="secondary">{t("instruments")}</Badge>}
+                {!c.showTitle && <Badge variant="outline">{t("noTitle")}</Badge>}
+                <span className="text-muted-foreground text-xs">{t(`personOrders.${c.personOrder}`)}</span>
               </>
             ),
           }))}

@@ -46,13 +46,29 @@ const data = {
     },
   ],
   taskCategories: [
-    { id: "t1", name: "Ensemble", actorPresent: true, instruments: false, retired: false },
-    { id: "t2", name: "Orkester", actorPresent: false, instruments: true, retired: false },
+    {
+      id: "t1",
+      name: "Ensemble",
+      actorPresent: true,
+      instruments: false,
+      personOrder: "TASK_LAST_NAME",
+      showTitle: true,
+      retired: false,
+    },
+    {
+      id: "t2",
+      name: "Orkester",
+      actorPresent: false,
+      instruments: true,
+      personOrder: "LAST_NAME",
+      showTitle: false,
+      retired: false,
+    },
   ],
   tasks: [
-    { id: "u1", name: "Regissör", board: true, retired: false, category: { id: "t1", name: "Ensemble" } },
-    { id: "u2", name: "Sufflör", board: false, retired: false, category: { id: "t1", name: "Ensemble" } },
-    { id: "u3", name: "Fiol", board: false, retired: false, category: { id: "t2", name: "Orkester" } },
+    { id: "u1", name: "Regissör", board: true, position: 0, retired: false, category: { id: "t1", name: "Ensemble" } },
+    { id: "u2", name: "Sufflör", board: false, position: 0, retired: false, category: { id: "t1", name: "Ensemble" } },
+    { id: "u3", name: "Fiol", board: false, position: 3, retired: false, category: { id: "t2", name: "Orkester" } },
   ],
 } as unknown as BaseData;
 
@@ -173,12 +189,16 @@ describe("BaseDataManager", () => {
 
     await userEvent.type(category.getByLabelText("name"), "Kommitté");
     await userEvent.click(category.getByRole("checkbox", { name: "actorPresent" }));
+    await userEvent.click(category.getByRole("checkbox", { name: "showTitle" }));
+    await userEvent.selectOptions(category.getByLabelText(/personOrder/), "FIRST_NAME");
     await userEvent.click(category.getByRole("button", { name: "save" }));
     await waitFor(() =>
       expect(actions.saveTaskCategoryAction).toHaveBeenCalledWith(null, {
         name: "Kommitté",
         actorPresent: true,
         instruments: false,
+        personOrder: "FIRST_NAME",
+        showTitle: false,
       })
     );
 
@@ -189,9 +209,16 @@ describe("BaseDataManager", () => {
     await userEvent.type(task.getByLabelText("name"), "Kostymör");
     await userEvent.selectOptions(task.getByLabelText("category"), "t2");
     await userEvent.click(task.getByRole("checkbox", { name: "board" }));
+    await userEvent.clear(task.getByLabelText("position"));
+    await userEvent.type(task.getByLabelText("position"), "5");
     await userEvent.click(task.getByRole("button", { name: "save" }));
     await waitFor(() =>
-      expect(actions.saveTaskAction).toHaveBeenCalledWith(null, { name: "Kostymör", categoryId: "t2", board: true })
+      expect(actions.saveTaskAction).toHaveBeenCalledWith(null, {
+        name: "Kostymör",
+        categoryId: "t2",
+        board: true,
+        position: 5,
+      })
     );
   });
 

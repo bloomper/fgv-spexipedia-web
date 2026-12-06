@@ -757,7 +757,19 @@
       "task-categories": "Ny funktionskategori",
       "tasks": "Ny funktion"
     },
-    "revivals": "{count, plural, one {# nyuppsättning} other {# nyuppsättningar}}"
+    "revivals": "{count, plural, one {# nyuppsättning} other {# nyuppsättningar}}",
+    "showTitle": "Visa namnet som rubrik på spexsidor",
+    "noTitle": "Utan rubrik",
+    "personOrder": "Ordning på spexsidor",
+    "personOrderHelp": "Besökare ser bara smeknamn och får dem i bokstavsordning. Efternamnet är namnets sista ord.",
+    "personOrders": {
+      "TASK_LAST_NAME": "Per funktion, sedan efternamn",
+      "TASK_FIRST_NAME": "Per funktion, sedan förnamn",
+      "LAST_NAME": "Efternamn",
+      "FIRST_NAME": "Förnamn"
+    },
+    "position": "Position",
+    "positionHelp": "Funktionerna i en funktionskategori visas på spexsidor efter position och sedan namn."
   },
   "AdminRedirects": {
     "title": "Omdirigeringar",
