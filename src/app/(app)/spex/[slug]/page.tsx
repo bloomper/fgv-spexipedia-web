@@ -346,7 +346,11 @@ export default async function SpexPage({ params }: Props) {
                 {groupBy(spex.people.tasks, (holder) => holder.task.category?.name ?? "").map(([category, holders]) => (
                   <div
                     key={category}
-                    className="space-y-2"
+                    // A category with a long list of people (the ensemble) takes the whole width, for more columns
+                    className={cn(
+                      "space-y-2",
+                      holders.some((holder) => holder.people.length > MANY_HOLDERS) && "md:col-span-2"
+                    )}
                   >
                     {category && (
                       <h3 className="text-muted-foreground text-sm font-semibold tracking-[0.15em] uppercase">
@@ -787,6 +791,9 @@ function ImagesByKind({ images, headings }: { images: PageImage[]; headings: boo
   ));
 }
 
+/** More people than this holding one task are listed in columns under it. */
+const MANY_HOLDERS = 4;
+
 type Holder = {
   spex: { id: string; year: string; revival: boolean };
   task: { id: string; name: string };
@@ -800,30 +807,41 @@ function Holders({
   holders: Holder[];
   production: (spex: { year: string; revival: boolean }) => string;
 }) {
-  const shown = holders.filter((holder) => holder.people.some((person) => personLabel(person)));
+  const shown = holders
+    .map((holder) => ({ ...holder, people: holder.people.filter((person) => personLabel(person)) }))
+    .filter((holder) => holder.people.length > 0);
   const productions = new Set(shown.map((holder) => holder.spex.id));
 
+  // One name a line; a long list (the ensemble) goes under its task, across the width, in as many columns as fit
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-      {shown.map((holder) => (
-        <div
-          key={`${holder.spex.id}-${holder.task.id}`}
-          className="contents"
-        >
-          <dt className="text-muted-foreground">
-            {holder.task.name}
-            {productions.size > 1 && ` (${production(holder.spex)})`}
-          </dt>
-          <dd>
-            {holder.people.map((person, i) => (
-              <span key={person.id ?? i}>
-                {i > 0 && ", "}
-                <PersonName person={person} />
-              </span>
-            ))}
-          </dd>
-        </div>
-      ))}
+    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+      {shown.map((holder) => {
+        const many = holder.people.length > MANY_HOLDERS;
+
+        return (
+          <div
+            key={`${holder.spex.id}-${holder.task.id}`}
+            className="contents"
+          >
+            <dt className={cn("text-muted-foreground", many && "col-span-2")}>
+              {holder.task.name}
+              {productions.size > 1 && ` (${production(holder.spex)})`}
+            </dt>
+            <dd className={cn(many && "col-span-2")}>
+              <ul className={cn(many && "columns-[10rem] gap-x-4")}>
+                {holder.people.map((person, i) => (
+                  <li
+                    key={person.id ?? i}
+                    className="break-inside-avoid"
+                  >
+                    <PersonName person={person} />
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        );
+      })}
     </dl>
   );
 }
