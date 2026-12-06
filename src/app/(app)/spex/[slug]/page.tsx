@@ -373,12 +373,7 @@ export default async function SpexPage({ params }: Props) {
                   (link) => link.kind !== "ARCHIVE_MANUSCRIPT" && link.kind !== "SPEXIFY_ALBUM" && !isSpexPageLink(link)
                 )}
               />
-              {spex.links.some(isSpexPageLink) && (
-                <div className="space-y-2">
-                  <p className="text-muted-foreground text-sm">{t("allMaterial")}</p>
-                  <AppLinks links={spex.links.filter(isSpexPageLink)} />
-                </div>
-              )}
+              {spex.links.some(isSpexPageLink) && <AppLinks links={spex.links.filter(isSpexPageLink)} />}
             </div>
           </>
         ) : null;

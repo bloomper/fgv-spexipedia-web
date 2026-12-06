@@ -341,7 +341,6 @@
     },
     "openBook": "Open in Spexarkivet",
     "bookVolume": "vol. {volume}",
-    "allMaterial": "Everything about the spex in FGV's other services:",
     "embeds": {
       "openVideo": "Open in Spexflix",
       "videoFailed": "The video could not be played. Reload the page and try again.",

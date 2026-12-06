@@ -341,7 +341,6 @@
     },
     "openBook": "Öppna i Spexarkivet",
     "bookVolume": "del {volume}",
-    "allMaterial": "Allt om spexet i FGV:s andra tjänster:",
     "embeds": {
       "openVideo": "Öppna i Spexflix",
       "videoFailed": "Videon kunde inte spelas. Ladda om sidan och försök igen.",
