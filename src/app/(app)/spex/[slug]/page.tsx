@@ -23,7 +23,7 @@ import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { buttonVariants } from "@bloomper/fgv-web-ui/ui/button";
 import { formatDay } from "@/utils/format";
 import { cn } from "@/utils/utils";
-import { creditLabel, groupBy, personLabel, sceneLabel } from "@/utils/wiki";
+import { creditLabel, groupBy, melodyMessage, personLabel, sceneLabel } from "@/utils/wiki";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -195,6 +195,7 @@ export default async function SpexPage({ params }: Props) {
                       number.credits.filter((credit) => !credit.credit.unresolved && creditLabel(credit.credit)),
                       (credit) => credit.kind.id
                     );
+                    const melody = melodyMessage(number);
 
                     return (
                       <li
@@ -209,10 +210,10 @@ export default async function SpexPage({ params }: Props) {
                             {number.kind && (
                               <span className="text-muted-foreground text-xs"> · {number.kind.name}</span>
                             )}
-                            {number.originalTitle && (
+                            {melody && (
                               <span className="text-muted-foreground">
                                 {" "}
-                                — {t("melody", { title: number.originalTitle, artist: number.originalArtist ?? "" })}
+                                — {t(melody.key, melody.values)}
                               </span>
                             )}
                             {number.fromWork && (

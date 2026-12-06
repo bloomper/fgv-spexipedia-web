@@ -67,6 +67,23 @@ export function creditLabel(credit: CreditLike | null | undefined): string | nul
   return credit ? (personLabel(credit.person) ?? credit.name ?? null) : null;
 }
 
+/**
+ * The message for a number's melody: with the original artist in parentheses, or without parentheses when there is no
+ * artist. Null without an original title.
+ */
+export function melodyMessage(number: {
+  originalTitle?: string | null;
+  originalArtist?: string | null;
+}): { key: "melody"; values: { title: string } } | { key: "melodyBy"; values: { title: string; artist: string } } | null {
+  const title = number.originalTitle?.trim();
+  const artist = number.originalArtist?.trim();
+
+  if (!title) {
+    return null;
+  }
+  return artist ? { key: "melodyBy", values: { title, artist } } : { key: "melody", values: { title } };
+}
+
 /** "1984" for an original, "1984 (nyuppsättning)" style is left to the pages: here the year and title. */
 export function spexLabel(spex: { year: string; title: string }): string {
   return `${spex.title} (${spex.year})`;

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { creditLabel, groupBy, personLabel, personNameParts, sceneLabel } from "@/utils/wiki";
+import { creditLabel, groupBy, melodyMessage, personLabel, personNameParts, sceneLabel } from "@/utils/wiki";
+import sv from "../../../messages/sv.json";
+import en from "../../../messages/en.json";
 import { diffLines } from "@/utils/diff";
 
 describe("people on pages", () => {
@@ -57,6 +59,26 @@ describe("people on pages", () => {
       [1, [1, 3]],
       [0, [2, 4]],
     ]);
+  });
+});
+
+describe("numbers", () => {
+  it("puts the original artist in parentheses, and leaves the parentheses out without one", () => {
+    expect(melodyMessage({ originalTitle: "Waterloo", originalArtist: "ABBA" })).toEqual({
+      key: "melodyBy",
+      values: { title: "Waterloo", artist: "ABBA" },
+    });
+    expect(melodyMessage({ originalTitle: "Waterloo", originalArtist: null })).toEqual({
+      key: "melody",
+      values: { title: "Waterloo" },
+    });
+    expect(melodyMessage({ originalTitle: "Waterloo", originalArtist: "  " })?.key).toBe("melody");
+    expect(melodyMessage({ originalTitle: " ", originalArtist: "ABBA" })).toBeNull();
+    expect(melodyMessage({ originalTitle: null })).toBeNull();
+    for (const messages of [sv, en]) {
+      expect(messages.SpexPage.melody).not.toMatch(/[()]/);
+      expect(messages.SpexPage.melodyBy).toContain("({artist})");
+    }
   });
 });
 
