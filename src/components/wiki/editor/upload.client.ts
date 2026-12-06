@@ -4,8 +4,12 @@ import type { WikiImageData } from "@/components/wiki/wiki-image";
 
 export type UploadedImage = WikiImageData & { kind: string; originalFileName?: string | null };
 
-/** What the server takes: JPEG, PNG, WebP, GIF, TIFF, HEIC, up to 50 MB. An animated GIF is shown as its first frame. */
-export const ACCEPTED_IMAGES = "image/jpeg,image/png,image/webp,image/gif,image/tiff,image/heic,image/heif,.heic,.heif";
+/**
+ * What the server takes: JPEG, PNG, WebP, GIF, TIFF, HEIC and SVG (without scripts or external references), up to 50 MB.
+ * An animated GIF is shown as its first frame.
+ */
+export const ACCEPTED_IMAGES =
+  "image/jpeg,image/png,image/webp,image/gif,image/tiff,image/heic,image/heif,image/svg+xml,.heic,.heif,.svg";
 export const MAX_IMAGE_BYTES = 50 * 1024 * 1024;
 
 /**
