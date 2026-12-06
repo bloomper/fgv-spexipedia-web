@@ -262,7 +262,8 @@
     "unresolvedCredits": "Unresolved credits",
     "adminKinds": "Kinds",
     "adminSections": "Sections",
-    "packages": "Import"
+    "packages": "Import",
+    "publish": "Publish"
   },
   "Home": {
     "kicker": "The Chalmers spex encyclopedia",
@@ -1000,5 +1001,24 @@
     "released": "Release",
     "volume": "Volume",
     "changed": "Last changed"
+  },
+  "BulkPublish": {
+    "title": "Publish",
+    "description": "Unpublished spex pages and articles, e.g. after an import: publish some or all at once.",
+    "spexPages": "Spex pages",
+    "articles": "Articles",
+    "none": "Nothing to publish.",
+    "selectAll": "Select all",
+    "publishSelected": "Publish selected ({count})",
+    "publishAll": "Publish all unpublished ({count})",
+    "confirmSelected": "Publish {count, plural, one {# page} other {# pages}}?",
+    "confirmAll": "Publish all {count} unpublished?",
+    "confirmText": "They become visible to visitors (members' articles to members) at once. Each can be unpublished again on its own page.",
+    "confirmArticles": "Publish {count, plural, one {# article} other {# articles}}?",
+    "publish": "Publish",
+    "published": "{count} published",
+    "revival": "Revival",
+    "members": "Members",
+    "select": "Select {label}"
   }
 }

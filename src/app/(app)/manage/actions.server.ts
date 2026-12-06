@@ -348,3 +348,15 @@ export async function restoreArticleAction(id: string) {
 export async function emptyTrashAction() {
   return admin(() => edit.trashEmpty());
 }
+
+/** EDITOR. Publishes the pages of the spex given, or with null every unpublished one; how many were published. */
+export async function publishSpexPagesAction(spexIds: string[] | null) {
+  requireIds(...(spexIds ?? []));
+  return editor(() => edit.spexPagesPublish(spexIds));
+}
+
+/** AUTHOR. Publishes the articles given, or with null every unpublished one; how many were published. */
+export async function publishArticlesAction(ids: string[] | null) {
+  requireIds(...(ids ?? []));
+  return author(() => edit.articlesPublish(ids));
+}

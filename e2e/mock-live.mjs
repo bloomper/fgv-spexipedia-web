@@ -180,6 +180,7 @@ function freshState() {
 
   return {
     articles,
+    publishedSpex: new Set(),
     categories: recordedArticles.articleCategories.map((category) => ({
       id: category.id,
       slug: category.slug,
@@ -822,6 +823,58 @@ const OPERATIONS = {
       `${published ? "Publicerade" : "Avpublicerade"} artikeln ${article.title}`
     );
     return { articleSetPublished: { id: article.id } };
+  },
+  ArticlesPublish: ({ ids }, persona) => {
+    need(persona, "AUTHOR");
+    const articles = ids ? ids.map((id) => readable(id, persona)) : live(persona);
+
+    if (articles.some((article) => !article)) {
+      throw notFound();
+    }
+    const unpublished = articles.filter((article) => !article.published && !article.trashedAt);
+
+    for (const article of unpublished) {
+      article.published = true;
+      audit(persona, "PUBLISH", "ARTICLE", article.id, `Publicerade artikeln ${article.title}`);
+    }
+    return { articlesPublish: unpublished.length };
+  },
+  // The spex pages as base data: the recorded list, with what has been published here since
+  Unpublished: ({ spex }, persona) => {
+    need(persona, "AUTHOR");
+    return {
+      ...(spex
+        ? {
+            spexAll: recordedSpex.map((each) => ({
+              id: each.id,
+              slug: each.slug,
+              year: each.year,
+              title: each.title,
+              revival: each.revival,
+              published: each.published || state.publishedSpex.has(each.id),
+              retired: each.retired,
+              category: each.category ? { name: each.category.name, __typename: "SpexCategory" } : null,
+              __typename: "Spex",
+            })),
+          }
+        : {}),
+      articles: live(persona).map(link),
+    };
+  },
+  SpexPagesPublish: ({ spexIds }, persona) => {
+    need(persona, "EDITOR");
+    const spex = spexIds ? spexIds.map((id) => recordedSpex.find((each) => each.id === id)) : recordedSpex;
+
+    if (spex.some((each) => !each)) {
+      throw notFound();
+    }
+    const unpublished = spex.filter((each) => !each.retired && !each.published && !state.publishedSpex.has(each.id));
+
+    for (const each of unpublished) {
+      state.publishedSpex.add(each.id);
+      audit(persona, "PUBLISH", "SPEX_PAGE", each.id, `Publicerade sidan för ${each.title} (${each.year})`);
+    }
+    return { spexPagesPublish: unpublished.length };
   },
   ArticleTrash: ({ id, withChildren }, persona) => {
     need(persona, "AUTHOR");

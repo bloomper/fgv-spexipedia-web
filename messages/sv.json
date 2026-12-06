@@ -262,7 +262,8 @@
     "unresolvedCredits": "Olösta medverkande",
     "adminKinds": "Sorter",
     "adminSections": "Sektioner",
-    "packages": "Importera"
+    "packages": "Importera",
+    "publish": "Publicera"
   },
   "Home": {
     "kicker": "Chalmersspexets uppslagsverk",
@@ -1000,5 +1001,24 @@
     "released": "Utgivning",
     "volume": "Volym",
     "changed": "Senast ändrad"
+  },
+  "BulkPublish": {
+    "title": "Publicera",
+    "description": "Opublicerade spexsidor och artiklar, till exempel efter en import: publicera några eller alla på en gång.",
+    "spexPages": "Spexsidor",
+    "articles": "Artiklar",
+    "none": "Inget att publicera.",
+    "selectAll": "Markera alla",
+    "publishSelected": "Publicera markerade ({count})",
+    "publishAll": "Publicera alla opublicerade ({count})",
+    "confirmSelected": "Publicera {count, plural, one {# sida} other {# sidor}}?",
+    "confirmAll": "Publicera alla {count, plural, one {# opublicerad} other {# opublicerade}}?",
+    "confirmText": "De blir synliga för besökare (artiklar för medlemmar) direkt. Var och en kan avpubliceras igen på sin egen sida.",
+    "confirmArticles": "Publicera {count, plural, one {# artikel} other {# artiklar}}?",
+    "publish": "Publicera",
+    "published": "{count, plural, one {# publicerad} other {# publicerade}}",
+    "revival": "Nyuppsättning",
+    "members": "Medlemmar",
+    "select": "Markera {label}"
   }
 }
