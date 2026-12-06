@@ -104,7 +104,7 @@ type Documents = {
     "\n  query Unpublished($spex: Boolean!) {\n    spexAll @include(if: $spex) { id slug year title revival published retired category { name } }\n    articles { id slug title published visibility }\n  }\n": typeof types.UnpublishedDocument,
     "mutation SpexPagesPublish($spexIds: [ID!]) { spexPagesPublish(spexIds: $spexIds) }": typeof types.SpexPagesPublishDocument,
     "mutation ArticlesPublish($ids: [ID!]) { articlesPublish(ids: $ids) }": typeof types.ArticlesPublishDocument,
-    "\n  fragment ImageFields on Image {\n    id kind caption alt width height thumbnailUrl pageUrl fullUrl pageJpegUrl\n  }\n": typeof types.ImageFieldsFragmentDoc,
+    "\n  fragment ImageFields on Image {\n    id kind caption alt width height thumbnailUrl pageUrl fullUrl pageJpegUrl svgUrl\n  }\n": typeof types.ImageFieldsFragmentDoc,
     "\n  fragment PersonFields on Person { id nickname name firstName lastName url }\n": typeof types.PersonFieldsFragmentDoc,
     "\n  fragment CreditFields on Credit { name person { ...PersonFields } }\n": typeof types.CreditFieldsFragmentDoc,
     "\n  fragment PhotoSetFields on PhotoSet {\n    hiddenCount available itemIds\n    photos { itemId caption thumbnailUrl previewUrl width height url public video videoUrl }\n  }\n": typeof types.PhotoSetFieldsFragmentDoc,
@@ -222,7 +222,7 @@ const documents: Documents = {
     "\n  query Unpublished($spex: Boolean!) {\n    spexAll @include(if: $spex) { id slug year title revival published retired category { name } }\n    articles { id slug title published visibility }\n  }\n": types.UnpublishedDocument,
     "mutation SpexPagesPublish($spexIds: [ID!]) { spexPagesPublish(spexIds: $spexIds) }": types.SpexPagesPublishDocument,
     "mutation ArticlesPublish($ids: [ID!]) { articlesPublish(ids: $ids) }": types.ArticlesPublishDocument,
-    "\n  fragment ImageFields on Image {\n    id kind caption alt width height thumbnailUrl pageUrl fullUrl pageJpegUrl\n  }\n": types.ImageFieldsFragmentDoc,
+    "\n  fragment ImageFields on Image {\n    id kind caption alt width height thumbnailUrl pageUrl fullUrl pageJpegUrl svgUrl\n  }\n": types.ImageFieldsFragmentDoc,
     "\n  fragment PersonFields on Person { id nickname name firstName lastName url }\n": types.PersonFieldsFragmentDoc,
     "\n  fragment CreditFields on Credit { name person { ...PersonFields } }\n": types.CreditFieldsFragmentDoc,
     "\n  fragment PhotoSetFields on PhotoSet {\n    hiddenCount available itemIds\n    photos { itemId caption thumbnailUrl previewUrl width height url public video videoUrl }\n  }\n": types.PhotoSetFieldsFragmentDoc,
@@ -627,7 +627,7 @@ export function graphql(source: "mutation ArticlesPublish($ids: [ID!]) { article
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  fragment ImageFields on Image {\n    id kind caption alt width height thumbnailUrl pageUrl fullUrl pageJpegUrl\n  }\n"): (typeof documents)["\n  fragment ImageFields on Image {\n    id kind caption alt width height thumbnailUrl pageUrl fullUrl pageJpegUrl\n  }\n"];
+export function graphql(source: "\n  fragment ImageFields on Image {\n    id kind caption alt width height thumbnailUrl pageUrl fullUrl pageJpegUrl svgUrl\n  }\n"): (typeof documents)["\n  fragment ImageFields on Image {\n    id kind caption alt width height thumbnailUrl pageUrl fullUrl pageJpegUrl svgUrl\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

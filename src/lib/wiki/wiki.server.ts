@@ -11,7 +11,7 @@ import { runQuery } from "@/lib/graphql.server";
 
 graphql(`
   fragment ImageFields on Image {
-    id kind caption alt width height thumbnailUrl pageUrl fullUrl pageJpegUrl
+    id kind caption alt width height thumbnailUrl pageUrl fullUrl pageJpegUrl svgUrl
   }
 `);
 

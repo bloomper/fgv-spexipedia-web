@@ -69,15 +69,18 @@ export function ImageGallery({
         close={() => setIndex(-1)}
         plugins={[Captions, Zoom]}
         slides={images.map(({ image, caption }) => ({
-          src: image.fullUrl,
+          // An SVG image as it is, sharp at every zoom
+          src: image.svgUrl ?? image.fullUrl,
           alt: image.alt,
           width: image.width,
           height: image.height,
           description: caption ?? image.caption ?? undefined,
-          srcSet: [
-            { src: image.thumbnailUrl, width: 320, height: Math.round((image.height * 320) / image.width) },
-            { src: image.pageUrl, width: 1280, height: Math.round((image.height * 1280) / image.width) },
-          ],
+          srcSet: image.svgUrl
+            ? undefined
+            : [
+                { src: image.thumbnailUrl, width: 320, height: Math.round((image.height * 320) / image.width) },
+                { src: image.pageUrl, width: 1280, height: Math.round((image.height * 1280) / image.width) },
+              ],
         }))}
       />
     </>
