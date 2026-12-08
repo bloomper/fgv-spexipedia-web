@@ -111,3 +111,11 @@ export function imagesByKind<I extends { kind?: { id: string } | null }, K exten
 const VALUE_TYPES: Record<FactValueType, true> = { TEXT: true, DATE: true };
 
 export const factValueTypes = () => Object.keys(VALUE_TYPES) as FactValueType[];
+
+/**
+ * Whether a number's kind says nothing: "Övrigt" (Other) is what the migration gives a number whose sheet said
+ * "Ospecificerad", so it is not shown beside the title.
+ */
+export function isUnspecifiedKind(name: string | null | undefined): boolean {
+  return !name || ["övrigt", "other"].includes(name.trim().toLowerCase());
+}

@@ -54,7 +54,11 @@ export function ImageGallery({
               <WikiImage
                 image={image}
                 sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                className="aspect-[4/3] w-full object-cover transition-transform hover:scale-[1.02]"
+                className={cn(
+                  "aspect-[4/3] w-full transition-transform hover:scale-[1.02]",
+                  // A portrait (a costume sketch) shown whole, not cut to a landscape frame with its head gone
+                  image.height > image.width ? "object-contain" : "object-cover",
+                )}
               />
             </button>
             {(caption ?? image.caption) && (

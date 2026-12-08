@@ -8,6 +8,7 @@ import {
   isKindType,
   isKindUse,
   isSectionContent,
+  isUnspecifiedKind,
   KIND_TYPES,
   kindTabs,
   kindTypes,
@@ -68,5 +69,14 @@ describe("kinds", () => {
       [null, [3, 4]],
     ]);
     expect(imagesByKind([], kinds, true).map((group) => group.kind?.id)).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("isUnspecifiedKind", () => {
+  it("treats Övrigt and Other, and no kind, as saying nothing", () => {
+    expect(isUnspecifiedKind("Övrigt")).toBe(true);
+    expect(isUnspecifiedKind(" other ")).toBe(true);
+    expect(isUnspecifiedKind(null)).toBe(true);
+    expect(isUnspecifiedKind("Sång")).toBe(false);
   });
 });

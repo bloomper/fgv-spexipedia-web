@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Pause, Play } from "lucide-react";
+import { Headphones, Pause, Play } from "lucide-react";
 
 export type RecordData = {
   id: string;
@@ -134,9 +134,14 @@ export function RecordCard({ record, large = false }: { record: RecordData; larg
                   (track.url ? (
                     <a
                       href={track.url}
-                      className="text-link hover:text-link/80"
+                      className="text-link hover:text-link/80 inline-flex align-middle"
+                      aria-label={t("records.listenTo", { title: track.title })}
+                      title={t("records.listen")}
                     >
-                      {t("records.listen")}
+                      <Headphones
+                        className="size-3.5"
+                        aria-hidden
+                      />
                     </a>
                   ) : (
                     !track.hasAudio && <span className="text-muted-foreground">({t("records.noAudio")})</span>

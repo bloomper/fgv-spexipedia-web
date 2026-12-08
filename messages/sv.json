@@ -342,6 +342,7 @@
       "noAudio": "Inte digitaliserad",
       "open": "Öppna i Spexify",
       "listen": "Lyssna i Spexify",
+      "listenTo": "Lyssna på {title} i Spexify",
       "side": "Sida {side}",
       "cover": "Omslag till {title}",
       "source": "Skivorna förs i Spexify.",

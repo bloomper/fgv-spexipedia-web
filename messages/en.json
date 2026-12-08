@@ -342,6 +342,7 @@
       "noAudio": "Not digitised",
       "open": "Open in Spexify",
       "listen": "Listen in Spexify",
+      "listenTo": "Listen to {title} in Spexify",
       "side": "Side {side}",
       "cover": "Cover of {title}",
       "source": "The records are kept in Spexify.",
