@@ -1,7 +1,4 @@
-import { useTranslations } from "next-intl";
-import { Archive } from "lucide-react";
-
-/** What the migration appended to the title of the text beside an old wiki's infobox. */
+/** What the migration appended to the title of the text beside an old wiki's infobox, to keep it apart from the spex. */
 const LEGACY = /\s*\(från gamla wikin\)\s*$/;
 
 /** The title without the migration's suffix, and whether it had it. */
@@ -12,26 +9,9 @@ export function splitLegacy(title: string): { name: string; legacy: boolean } {
 }
 
 /**
- * An article's title; one that was migrated from the old wiki carries a small icon, with a tooltip, in place of the
- * suffix its title has.
+ * An article's title as people read it: without the suffix the migration gave the text of an old wiki's spex page so
+ * that its title does not clash with the spex and its redirects. The stored title keeps it (the address is made from it).
  */
 export function ArticleTitle({ title }: { title: string }) {
-  const t = useTranslations("Articles");
-  const { name, legacy } = splitLegacy(title);
-
-  if (!legacy) {
-    return <>{title}</>;
-  }
-  return (
-    <>
-      {name}
-      <Archive
-        className="text-muted-foreground ml-1.5 inline size-[0.85em] align-baseline"
-        role="img"
-        aria-label={t("fromOldWiki")}
-      >
-        <title>{t("fromOldWiki")}</title>
-      </Archive>
-    </>
-  );
+  return <>{splitLegacy(title).name}</>;
 }

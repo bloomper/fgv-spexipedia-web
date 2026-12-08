@@ -412,7 +412,6 @@
     "moreAround": "{count, plural, one {# artikel till} other {# artiklar till}}",
     "allCategories": "Visa alla {count} kategorier",
     "fewerCategories": "Visa färre",
-    "fromOldWiki": "Från gamla wikin",
     "title": "Artiklar",
     "description": "Traditioner, föreningar, turnéer, anekdoter och spexikon.",
     "new": "Ny artikel",

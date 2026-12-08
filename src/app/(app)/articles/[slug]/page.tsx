@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArticleTitle } from "@/components/wiki/article-title";
+import { ArticleTitle, splitLegacy } from "@/components/wiki/article-title";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -23,8 +23,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = await getArticle(decodeURIComponent((await params).slug));
 
   return article && article.visibility === "PUBLIC" && article.published
-    ? publicMetadata(article.title, htmlToText(article.html))
-    : privateMetadata(article?.title ?? "Spexipedia");
+    ? publicMetadata(splitLegacy(article.title).name, htmlToText(article.html))
+    : privateMetadata(article ? splitLegacy(article.title).name : "Spexipedia");
 }
 
 /**
