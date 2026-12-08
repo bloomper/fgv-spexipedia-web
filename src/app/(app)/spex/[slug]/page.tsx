@@ -17,6 +17,7 @@ import { PHOTOS_VIEW, RoleGrid, type RoleView } from "@/components/wiki/role-gri
 import { PhotoSet } from "@/components/wiki/photo-set.client";
 import { CreditList, PersonList, PersonName } from "@/components/wiki/person";
 import { AppLinks, isSpexPageLink } from "@/components/wiki/app-links";
+import { isUnspecifiedKind } from "@/utils/kinds";
 import { RecordCard } from "@/components/wiki/record-card.client";
 import { EmbeddedVideo } from "@/components/wiki/embedded-video.client";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
@@ -216,7 +217,7 @@ export default async function SpexPage({ params }: Props) {
                           <p>
                             <span className="text-muted-foreground">{number.position}.</span>{" "}
                             <span className="font-semibold">{number.title}</span>
-                            {number.kind && (
+                            {number.kind && !isUnspecifiedKind(number.kind.name) && (
                               <span className="text-muted-foreground text-xs"> · {number.kind.name}</span>
                             )}
                             {melody && <span className="text-muted-foreground"> — {t(melody.key, melody.values)}</span>}

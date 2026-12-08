@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { splitLegacy } from "@/components/wiki/article-title";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Search } from "lucide-react";
@@ -91,7 +92,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                   href={hit.path}
                   className="row-link font-medium"
                 >
-                  {hit.title}
+                  {splitLegacy(hit.title).name}
                 </Link>
                 {hit.context && <p className="text-muted-foreground line-clamp-2 text-xs">{hit.context}</p>}
               </li>
