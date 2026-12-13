@@ -22,7 +22,7 @@ import { RecordCard } from "@/components/wiki/record-card.client";
 import { EmbeddedVideo } from "@/components/wiki/embedded-video.client";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { buttonVariants } from "@bloomper/fgv-web-ui/ui/button";
-import { formatDay } from "@/utils/format";
+import { formatDay, formatPartialPeriod } from "@/utils/format";
 import { leadDescription } from "@/utils/meta";
 import { cn } from "@/utils/utils";
 import { creditLabel, groupBy, melodyMessage, personLabel, sceneLabel } from "@/utils/wiki";
@@ -374,6 +374,31 @@ export default async function SpexPage({ params }: Props) {
             )}
           </>
         ) : null;
+      case "TOURS":
+        return page && page.tours.length > 0 ? (
+          <ul className="divide-border max-w-3xl divide-y">
+            {page.tours.map((tour, index) => {
+              const when = formatPartialPeriod(tour.from, tour.to, locale);
+              const details = [
+                when,
+                tour.performances !== null && tour.performances !== undefined
+                  ? t("tours.count", { count: tour.performances })
+                  : null,
+              ].filter(Boolean);
+
+              return (
+                <li
+                  key={index}
+                  className="space-y-0.5 py-3 first:pt-0 last:pb-0"
+                >
+                  <p className="font-medium">{tour.place}</p>
+                  {details.length > 0 && <p className="text-muted-foreground text-sm">{details.join(" · ")}</p>}
+                  {tour.note && <p className="text-foreground/80 text-sm">{tour.note}</p>}
+                </li>
+              );
+            })}
+          </ul>
+        ) : null;
       case "LINKS":
         return spex.links.some((link) => link.kind !== "ARCHIVE_MANUSCRIPT" && link.kind !== "SPEXIFY_ALBUM") ? (
           <>
@@ -488,6 +513,28 @@ export default async function SpexPage({ params }: Props) {
                 <>
                   <dt className="text-muted-foreground">{t("premiere")}</dt>
                   <dd>{formatDay(page.premiere, locale)}</dd>
+                </>
+              )}
+              {page && page.venues.length > 0 && (
+                <>
+                  <dt className="text-muted-foreground">{t("venues", { count: page.venues.length })}</dt>
+                  <dd>
+                    {/* A venue's name may hold a comma, so one per line */}
+                    {page.venues.map((venue) => (
+                      <span
+                        key={venue}
+                        className="block"
+                      >
+                        {venue}
+                      </span>
+                    ))}
+                  </dd>
+                </>
+              )}
+              {page?.performances !== null && page?.performances !== undefined && (
+                <>
+                  <dt className="text-muted-foreground">{t("performances")}</dt>
+                  <dd>{page.performances}</dd>
                 </>
               )}
               {page?.facts.map((fact) => (
@@ -617,6 +664,7 @@ const ANCHORS: Partial<Record<PageSection["content"], string>> = {
   VEST: "vest",
   BOARD: "board",
   TASKS: "tasks",
+  TOURS: "tours",
   LINKS: "links",
 };
 

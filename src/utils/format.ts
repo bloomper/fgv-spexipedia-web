@@ -118,6 +118,48 @@ export function formatPeriod(
 }
 
 /**
+ * A date as precise as it is known (yyyy, yyyy-mm or yyyy-mm-dd) in words: "1985", "maj 1985", "12 maj 1985".
+ */
+export function formatPartialDate(value: string | null | undefined, locale: string): string | null {
+  const match = value ? /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(value) : null;
+
+  if (!match) {
+    return null;
+  }
+  if (match[3]) {
+    return formatDay(value, locale);
+  }
+  if (match[2]) {
+    const name = (MONTHS[locale] ?? MONTHS.sv)[Number(match[2]) - 1];
+
+    return `${name} ${match[1]}`;
+  }
+  return match[1];
+}
+
+/**
+ * A period of partial dates (yyyy, yyyy-mm or yyyy-mm-dd), such as a tour's: two whole days as formatPeriod shortens
+ * them, else from – to; either may be missing.
+ */
+export function formatPartialPeriod(
+  from: string | null | undefined,
+  to: string | null | undefined,
+  locale: string
+): string | null {
+  if (parseDay(from) && parseDay(to)) {
+    return formatPeriod(from, to, locale);
+  }
+
+  const start = formatPartialDate(from, locale);
+  const end = formatPartialDate(to, locale);
+
+  if (start && end) {
+    return start === end ? start : `${start} – ${end}`;
+  }
+  return start ?? (end ? `– ${end}` : null);
+}
+
+/**
  * A local date-time from the server (yyyy-mm-ddThh:mm:ss) as yyyy-mm-dd hh:mm, without converting time zones.
  */
 export function formatTaken(value: string | null | undefined): string | null {

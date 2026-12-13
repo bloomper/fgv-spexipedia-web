@@ -16,6 +16,7 @@ vi.mock("@/app/(app)/articles/actions.server", async () => (await import("@/test
 
 import {
   FactsEditor,
+  PerformancesEditor,
   SpexBaseDataEditor,
   SpexProductions,
   SpexTextsEditor,
@@ -272,6 +273,60 @@ describe("The facts editor", () => {
       />
     );
     expect(screen.getByText("factsRevivalHelp")).toBeInTheDocument();
+  });
+});
+
+describe("The performances editor", () => {
+  beforeEach(() => {
+    Object.keys(actions).forEach((key) => delete actions[key]);
+    vi.clearAllMocks();
+  });
+
+  const withPerformances = (revival = false) =>
+    ({
+      ...spex(revival),
+      page: {
+        performances: 12,
+        venues: ["Chalmers kårhus, RunAn", "Stenhammarsalen"],
+        tours: [{ place: "Helsingfors", from: "1984-05", to: null, performances: 3, note: null }],
+      },
+    }) as unknown as SpexEditData;
+
+  it("save the number, the venues one per line and the tours in order, leaving out tours without a place", async () => {
+    show(<PerformancesEditor spex={withPerformances()} />);
+
+    expect(screen.getByLabelText("performances")).toHaveValue(12);
+    expect(screen.getByLabelText("venues")).toHaveValue("Chalmers kårhus, RunAn\nStenhammarsalen");
+    expect(screen.getByLabelText("tourPlace")).toHaveValue("Helsingfors");
+    expect(screen.queryByText("performancesRevivalHelp")).not.toBeInTheDocument();
+
+    await userEvent.clear(screen.getByLabelText("performances"));
+    await userEvent.type(screen.getByLabelText("performances"), "15");
+    await userEvent.type(screen.getByLabelText("venues"), "\n\n  Lisebergsteatern ");
+    await userEvent.click(screen.getByRole("button", { name: "addTour" }));
+    await userEvent.type(screen.getAllByLabelText("tourPlace")[1], "Stockholm");
+    await userEvent.type(screen.getAllByLabelText("tourTo")[1], "1985");
+    await userEvent.click(screen.getAllByRole("button", { name: "moveTourUp" })[1]);
+    await userEvent.click(screen.getByRole("button", { name: "addTour" }));
+    await userEvent.click(screen.getByRole("button", { name: "savePerformances" }));
+    await waitFor(() =>
+      expect(actions.setPerformancesAction).toHaveBeenCalledWith("s1", {
+        performances: 15,
+        venues: ["Chalmers kårhus, RunAn", "Stenhammarsalen", "Lisebergsteatern"],
+        tours: [
+          { place: "Stockholm", from: null, to: "1985", performances: null, note: null },
+          { place: "Helsingfors", from: "1984-05", to: null, performances: 3, note: null },
+        ],
+      })
+    );
+  });
+
+  it("remove a tour, and tell revivals the numbers are their own", async () => {
+    show(<PerformancesEditor spex={withPerformances(true)} />);
+
+    expect(screen.getByText("performancesRevivalHelp")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "removeTour" }));
+    expect(screen.getByText("noTours")).toBeInTheDocument();
   });
 });
 

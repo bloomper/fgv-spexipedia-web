@@ -49,6 +49,7 @@ export const SECTION_CONTENTS: Record<SectionContent, { single: boolean; externa
   VEST: { single: true, external: false },
   BOARD: { single: true, external: false },
   TASKS: { single: true, external: false },
+  TOURS: { single: true, external: false },
   LINKS: { single: true, external: false },
   SPEXFLIX_VIDEO: { single: false, external: true },
   SPEXGRAM: { single: false, external: true },
