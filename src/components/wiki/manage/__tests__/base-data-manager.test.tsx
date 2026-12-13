@@ -53,6 +53,7 @@ const data = {
       instruments: false,
       personOrder: "TASK_LAST_NAME",
       showTitle: true,
+      position: 0,
       retired: false,
     },
     {
@@ -62,13 +63,38 @@ const data = {
       instruments: true,
       personOrder: "LAST_NAME",
       showTitle: false,
+      position: 0,
       retired: false,
     },
   ],
   tasks: [
-    { id: "u1", name: "Regissör", board: true, position: 0, retired: false, category: { id: "t1", name: "Ensemble" } },
-    { id: "u2", name: "Sufflör", board: false, position: 0, retired: false, category: { id: "t1", name: "Ensemble" } },
-    { id: "u3", name: "Fiol", board: false, position: 3, retired: false, category: { id: "t2", name: "Orkester" } },
+    {
+      id: "u1",
+      name: "Regissör",
+      board: true,
+      position: 0,
+      showName: true,
+      retired: false,
+      category: { id: "t1", name: "Ensemble" },
+    },
+    {
+      id: "u2",
+      name: "Sufflör",
+      board: false,
+      position: 0,
+      showName: false,
+      retired: false,
+      category: { id: "t1", name: "Ensemble" },
+    },
+    {
+      id: "u3",
+      name: "Fiol",
+      board: false,
+      position: 3,
+      showName: true,
+      retired: false,
+      category: { id: "t2", name: "Orkester" },
+    },
   ],
 } as unknown as BaseData;
 
@@ -211,6 +237,7 @@ describe("BaseDataManager", () => {
     await userEvent.click(task.getByRole("checkbox", { name: "board" }));
     await userEvent.clear(task.getByLabelText("position"));
     await userEvent.type(task.getByLabelText("position"), "5");
+    await userEvent.click(task.getByRole("checkbox", { name: "showName" }));
     await userEvent.click(task.getByRole("button", { name: "save" }));
     await waitFor(() =>
       expect(actions.saveTaskAction).toHaveBeenCalledWith(null, {
@@ -218,8 +245,51 @@ describe("BaseDataManager", () => {
         categoryId: "t2",
         board: true,
         position: 5,
+        showName: false,
       })
     );
+  });
+
+  it("orders a category's tasks, by position then name, and saves a move at once", async () => {
+    show();
+
+    const categories = within(await section("task-categories"));
+
+    await userEvent.click(categories.getAllByRole("button", { name: "edit" })[0]);
+
+    const order = within(categories.getByRole("list", { name: "taskOrder" }));
+
+    expect(order.getAllByRole("listitem").map((row) => row.textContent)).toEqual([
+      expect.stringContaining("Regissör"),
+      expect.stringContaining("Sufflör"),
+    ]);
+    expect(categories.getByRole("button", { name: "moveUp: Regissör" })).toBeDisabled();
+    await userEvent.click(categories.getByRole("button", { name: "moveUp: Sufflör" }));
+    await waitFor(() => expect(actions.reorderTasksAction).toHaveBeenCalledWith("t1", ["u2", "u1"]));
+  });
+
+  it("orders the task categories, by position then name, and saves a move at once", async () => {
+    show();
+
+    const categories = within(await section("task-categories"));
+
+    await userEvent.click(categories.getByRole("button", { name: "categoryOrder" }));
+    expect(
+      within(categories.getByRole("list", { name: "categoryOrder" }))
+        .getAllByRole("listitem")
+        .map((row) => row.textContent)
+    ).toEqual([expect.stringContaining("Ensemble"), expect.stringContaining("Orkester")]);
+    await userEvent.click(categories.getByRole("button", { name: "moveDown: Ensemble" }));
+    await waitFor(() => expect(actions.reorderTaskCategoriesAction).toHaveBeenCalledWith(["t2", "t1"]));
+  });
+
+  it("marks a task whose name spex pages leave out", async () => {
+    show();
+
+    const tasks = await section("tasks");
+
+    expect(within(tasks).getAllByRole("listitem")[1]).toHaveTextContent("noName");
+    expect(within(tasks).getAllByRole("listitem")[0]).not.toHaveTextContent("noName");
   });
 
   it("marks the board's tasks and narrows tasks and spex to a category", async () => {

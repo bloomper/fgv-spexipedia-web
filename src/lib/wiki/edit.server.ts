@@ -97,8 +97,8 @@ const BaseDataQuery = graphql(`
   query BaseData {
     spexCategories(includeRetired: true) { id name firstYear description retired logo { ...ImageFields } }
     spexAll(includeRetired: true) { id slug year title revival retired published parent { id } category { id name } }
-    taskCategories(includeRetired: true) { id name actorPresent instruments personOrder showTitle retired }
-    tasks(includeRetired: true) { id name board position retired category { id name } }
+    taskCategories(includeRetired: true) { id name actorPresent instruments personOrder showTitle position retired }
+    tasks(includeRetired: true) { id name board position showName retired category { id name } }
   }
 `);
 
@@ -126,6 +126,12 @@ const TaskCategoryCreate = graphql(
 );
 const TaskCategoryUpdate = graphql(
   `mutation TaskCategoryUpdate($id: ID!, $input: TaskCategoryInput!) { taskCategoryUpdate(id: $id, input: $input) { id } }`
+);
+const TaskCategoriesReorder = graphql(
+  `mutation TaskCategoriesReorder($ids: [ID!]!) { taskCategoriesReorder(ids: $ids) { id } }`
+);
+const TasksReorder = graphql(
+  `mutation TasksReorder($categoryId: ID!, $ids: [ID!]!) { tasksReorder(categoryId: $categoryId, ids: $ids) { id } }`
 );
 const TaskCreate = graphql(`mutation TaskCreate($input: TaskInput!) { taskCreate(input: $input) { id } }`);
 const TaskUpdate = graphql(
@@ -156,6 +162,8 @@ export const taskCategoryUpdate = (id: string, input: TaskCategoryInput) =>
   runMutation(TaskCategoryUpdate, { id, input });
 export const taskCreate = async (input: TaskInput) => (await runMutation(TaskCreate, { input }))!.taskCreate;
 export const taskUpdate = (id: string, input: TaskInput) => runMutation(TaskUpdate, { id, input });
+export const taskCategoriesReorder = (ids: string[]) => runMutation(TaskCategoriesReorder, { ids });
+export const tasksReorder = (categoryId: string, ids: string[]) => runMutation(TasksReorder, { categoryId, ids });
 export const baseDataRetire = (kind: BaseDataKind, id: string, retired: boolean) =>
   runMutation(BaseDataRetire, { kind, id, retired });
 export const baseDataMerge = (kind: BaseDataKind, id: string, intoId: string) =>

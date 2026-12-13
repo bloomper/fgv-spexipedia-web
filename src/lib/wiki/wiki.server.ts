@@ -103,8 +103,8 @@ const SpexPageQuery = graphql(`
       }
       people {
         available
-        board { spex { id year revival } task { id name } people { ...PersonFields } }
-        tasks { spex { id year revival } task { id name category { id name showTitle } } people { ...PersonFields } }
+        board { spex { id year revival } task { id name showName } people { ...PersonFields } }
+        tasks { spex { id year revival } task { id name showName category { id name showTitle } } people { ...PersonFields } }
         boardPhotos { ...PhotoSetFields }
       }
       links { kind title url detail }

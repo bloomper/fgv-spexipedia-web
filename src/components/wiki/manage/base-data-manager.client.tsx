@@ -3,7 +3,7 @@
 import { type ReactNode, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Archive, ArchiveRestore, GitMerge, Pencil, Plus, Save, X } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowDown, ArrowUp, ArrowUpDown, GitMerge, Pencil, Plus, Save, X } from "lucide-react";
 import { Button, buttonVariants } from "@bloomper/fgv-web-ui/ui/button";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { Label } from "@bloomper/fgv-web-ui/ui/label";
@@ -18,6 +18,8 @@ import { useSave } from "@/components/wiki/editor/use-save.client";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
 import {
   mergeAction,
+  reorderTaskCategoriesAction,
+  reorderTasksAction,
   retireAction,
   saveSpexAction,
   saveSpexCategoryAction,
@@ -25,6 +27,7 @@ import {
   saveTaskCategoryAction,
 } from "@/app/(app)/manage/actions.server";
 import type { BaseData } from "@/lib/wiki/edit.server";
+import type { ActionResult } from "@/lib/graphql.server";
 import type { BaseDataKind, PersonOrder } from "@/gql/graphql";
 import { cn } from "@/utils/utils";
 import { categoryYears } from "@/utils/spex-years";
@@ -433,7 +436,119 @@ function SpexForm({
 /** The orders a spex page can show a task category's people in; the first is the default. */
 const PERSON_ORDERS: PersonOrder[] = ["TASK_LAST_NAME", "TASK_FIRST_NAME", "LAST_NAME", "FIRST_NAME"];
 
-function TaskCategoryForm({ category, done }: { category?: BaseData["taskCategories"][number]; done: () => void }) {
+/** A collator for names, as the server orders records with the same position. */
+const names = new Intl.Collator("sv");
+
+/** Records by position, then name, as spex pages show them. */
+const byPosition = <T extends { position: number; name: string }>(rows: T[]) =>
+  [...rows].sort((a, b) => a.position - b.position || names.compare(a.name, b.name));
+
+/**
+ * Records in the order spex pages show them, retired ones included: moving one saves the whole order at once,
+ * numbering them from 1.
+ */
+function OrderList({
+  label,
+  help,
+  rows,
+  reorder,
+}: {
+  label: string;
+  help: string;
+  rows: { id: string; name: string; retired: boolean; badge?: string }[];
+  reorder: (ids: string[]) => Promise<ActionResult<null>>;
+}) {
+  const t = useTranslations("BaseData");
+  const { save, pending } = useSave();
+
+  const move = (from: number, to: number) => {
+    const ids = rows.map((row) => row.id);
+    const [id] = ids.splice(from, 1);
+
+    ids.splice(to, 0, id);
+    void save(() => reorder(ids), { success: false });
+  };
+
+  return (
+    <div className="space-y-2">
+      <p className="text-muted-foreground text-xs">{help}</p>
+      <ol
+        aria-label={label}
+        className="divide-border border-border bg-card divide-y rounded-lg border text-sm"
+      >
+        {rows.map((row, index) => (
+          <li
+            key={row.id}
+            className="flex items-center gap-2 px-3 py-1"
+          >
+            <span className="text-muted-foreground w-6 tabular-nums">{index + 1}</span>
+            <span className={cn(row.retired && "text-muted-foreground line-through")}>{row.name}</span>
+            {row.badge && <Badge variant="secondary">{row.badge}</Badge>}
+            <span className="ml-auto inline-flex">
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                aria-label={`${t("moveUp")}: ${row.name}`}
+                disabled={pending || index === 0}
+                onClick={() => move(index, index - 1)}
+              >
+                <ArrowUp />
+              </Button>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                aria-label={`${t("moveDown")}: ${row.name}`}
+                disabled={pending || index === rows.length - 1}
+                onClick={() => move(index, index + 1)}
+              >
+                <ArrowDown />
+              </Button>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/** The order of a category's tasks on spex pages. */
+function TaskOrder({ categoryId, tasks }: { categoryId: string; tasks: BaseData["tasks"] }) {
+  const t = useTranslations("BaseData");
+
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-medium">{t("taskOrder")}</p>
+      {tasks.length === 0 ? (
+        <p className="text-muted-foreground text-sm">{t("noTasks")}</p>
+      ) : (
+        <OrderList
+          label={t("taskOrder")}
+          help={t("taskOrderHelp")}
+          rows={byPosition(tasks).map((task) => ({
+            id: task.id,
+            name: task.name,
+            retired: task.retired,
+            badge: task.board ? t("board") : undefined,
+          }))}
+          reorder={(ids) => reorderTasksAction(categoryId, ids)}
+        />
+      )}
+    </div>
+  );
+}
+
+function TaskCategoryForm({
+  category,
+  tasks,
+  done,
+}: {
+  category?: BaseData["taskCategories"][number];
+  /** The category's tasks, to order; none for a new category. */
+  tasks?: BaseData["tasks"];
+  done: () => void;
+}) {
   const t = useTranslations("BaseData");
   const { save, pending } = useSave();
   const [values, setValues] = useState({
@@ -500,6 +615,12 @@ function TaskCategoryForm({ category, done }: { category?: BaseData["taskCategor
         </NativeSelect>
         <span className="text-muted-foreground text-xs font-normal">{t("personOrderHelp")}</span>
       </Label>
+      {category && tasks && (
+        <TaskOrder
+          categoryId={category.id}
+          tasks={tasks}
+        />
+      )}
       <Buttons
         pending={pending}
         onCancel={done}
@@ -524,6 +645,7 @@ function TaskForm({
     categoryId: task?.category?.id ?? categories[0]?.id ?? "",
     board: task?.board ?? false,
     position: String(task?.position ?? 0),
+    showName: task?.showName ?? true,
   });
 
   return (
@@ -592,6 +714,13 @@ function TaskForm({
         />{" "}
         {t("board")}
       </label>
+      <label className="flex items-center gap-2 text-sm">
+        <Checkbox
+          checked={values.showName}
+          onCheckedChange={(checked) => setValues({ ...values, showName: !!checked })}
+        />{" "}
+        {t("showName")}
+      </label>
       <Buttons
         pending={pending}
         onCancel={done}
@@ -637,6 +766,8 @@ export function BaseDataManager({
     highlightedSection ?? (initialTab && isSection(initialTab) ? initialTab : "spex")
   );
 
+  // The order of the task categories, shown on demand
+  const [ordering, setOrdering] = useState(false);
   const counts: Record<Section, number> = {
     spex: originals.length,
     "spex-categories": data.spexCategories.length,
@@ -733,7 +864,27 @@ export function BaseDataManager({
           newForm={(done) => <SpexCategoryForm done={done} />}
         />
       </TabsContent>
-      <TabsContent value="task-categories">
+      <TabsContent
+        value="task-categories"
+        className="space-y-3"
+      >
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          aria-expanded={ordering}
+          onClick={() => setOrdering(!ordering)}
+        >
+          <ArrowUpDown aria-hidden /> {t("categoryOrder")}
+        </Button>
+        {ordering && (
+          <OrderList
+            label={t("categoryOrder")}
+            help={t("categoryOrderHelp")}
+            rows={byPosition(data.taskCategories).map((c) => ({ id: c.id, name: c.name, retired: c.retired }))}
+            reorder={reorderTaskCategoriesAction}
+          />
+        )}
         <BaseList
           kind="TASK_CATEGORY"
           admin={admin}
@@ -754,6 +905,7 @@ export function BaseDataManager({
           form={(id, done) => (
             <TaskCategoryForm
               category={data.taskCategories.find((c) => c.id === id)}
+              tasks={data.tasks.filter((task) => task.category?.id === id)}
               done={done}
             />
           )}
@@ -775,6 +927,7 @@ export function BaseDataManager({
               <>
                 <span className="text-muted-foreground text-xs">{task.category?.name}</span>
                 {task.board && <Badge variant="secondary">{t("board")}</Badge>}
+                {!task.showName && <Badge variant="outline">{t("noName")}</Badge>}
               </>
             ),
           }))}

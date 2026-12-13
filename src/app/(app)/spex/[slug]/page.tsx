@@ -851,7 +851,7 @@ const MANY_HOLDERS = 4;
 
 type Holder = {
   spex: { id: string; year: string; revival: boolean };
-  task: { id: string; name: string };
+  task: { id: string; name: string; showName?: boolean };
   people: SpexPageData["people"]["tasks"][number]["people"];
 };
 
@@ -872,17 +872,21 @@ function Holders({
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
       {shown.map((holder) => {
         const many = holder.people.length > MANY_HOLDERS;
+        // A task whose name is not shown (Ensemblist under Ensemble) keeps it for screen readers; its people take the
+        // whole width, unless the production must still be told
+        const named = holder.task.showName !== false;
+        const label = productions.size > 1;
 
         return (
           <div
             key={`${holder.spex.id}-${holder.task.id}`}
             className="contents"
           >
-            <dt className={cn("text-muted-foreground", many && "col-span-2")}>
-              {holder.task.name}
-              {productions.size > 1 && ` (${production(holder.spex)})`}
+            <dt className={cn("text-muted-foreground", (many || !named) && "col-span-2", !named && !label && "sr-only")}>
+              {named ? holder.task.name : <span className="sr-only">{holder.task.name}</span>}
+              {label && (named ? ` (${production(holder.spex)})` : production(holder.spex))}
             </dt>
-            <dd className={cn(many && "col-span-2")}>
+            <dd className={cn((many || !named) && "col-span-2")}>
               <ul className={cn(many && "columns-[10rem] gap-x-4")}>
                 {holder.people.map((person, i) => (
                   <li
