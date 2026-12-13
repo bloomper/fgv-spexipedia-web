@@ -10,7 +10,7 @@ import { cn } from "@/utils/utils";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { Label } from "@bloomper/fgv-web-ui/ui/label";
 import { Textarea } from "@bloomper/fgv-web-ui/ui/textarea";
-import { DatePicker } from "@/components/date-picker.client";
+import { DatePicker, PartialDatePicker } from "@/components/date-picker.client";
 import { NativeSelect, NativeSelectOption } from "@bloomper/fgv-web-ui/ui/native-select";
 import { ImageSlot } from "@/components/wiki/editor/image-slot.client";
 import { MarkdownEditor } from "@/components/wiki/editor/markdown-editor.client";
@@ -371,6 +371,7 @@ export function SpexTextsEditor({ spex }: { spex: SpexEditData }) {
         <Label htmlFor="premiere">{t("premiere")}</Label>
         <DatePicker
           id="premiere"
+          defaultMonth={spex.year}
           value={values.premiere}
           onChange={set("premiere")}
         />
@@ -517,6 +518,8 @@ export function PerformancesEditor({ spex }: { spex: SpexEditData }) {
   const t = useTranslations("Manage");
   const { save, pending } = useSave();
   const page = spex.page;
+  // The calendars open on the production's premiere, else its own year (a revival's, not the original's).
+  const opening = page?.premiere || spex.year;
   const [values, setValues] = useServerState(
     {
       performances: page?.performances?.toString() ?? "",
@@ -612,22 +615,22 @@ export function PerformancesEditor({ spex }: { spex: SpexEditData }) {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor={`tour-${index}-from`}>{t("tourFrom")}</Label>
-              <Input
+              <PartialDatePicker
                 id={`tour-${index}-from`}
-                pattern={DATE}
-                placeholder="1984-05-12"
+                placeholder={spex.year}
+                defaultMonth={opening}
                 value={tour.from}
-                onChange={(event) => setTour(index, "from", event.target.value)}
+                onChange={(value) => setTour(index, "from", value)}
               />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor={`tour-${index}-to`}>{t("tourTo")}</Label>
-              <Input
+              <PartialDatePicker
                 id={`tour-${index}-to`}
-                pattern={DATE}
-                placeholder="1984-05-14"
+                placeholder={spex.year}
+                defaultMonth={tour.from || opening}
                 value={tour.to}
-                onChange={(event) => setTour(index, "to", event.target.value)}
+                onChange={(value) => setTour(index, "to", value)}
               />
             </div>
             <div className="space-y-1.5">
