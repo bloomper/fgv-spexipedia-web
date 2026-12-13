@@ -805,7 +805,16 @@
       "FIRST_NAME": "First name"
     },
     "position": "Position",
-    "positionHelp": "Spex pages show the tasks of a task category by position, then name."
+    "positionHelp": "Spex pages show the tasks of a task category by position, then name. The order is easiest to change under the task category.",
+    "showName": "Show the task's name on spex pages",
+    "noName": "Name not shown",
+    "taskOrder": "Order of the tasks",
+    "taskOrderHelp": "Spex pages show the tasks in this order when the category is ordered by task; several people with the same task come in alphabetical order. A change is saved at once.",
+    "noTasks": "The category has no tasks.",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "categoryOrder": "Order of the categories on spex pages",
+    "categoryOrderHelp": "Spex pages show the task categories in this order. A change is saved at once."
   },
   "AdminRedirects": {
     "title": "Redirects",

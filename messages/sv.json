@@ -805,7 +805,16 @@
       "FIRST_NAME": "Förnamn"
     },
     "position": "Position",
-    "positionHelp": "Funktionerna i en funktionskategori visas på spexsidor efter position och sedan namn."
+    "positionHelp": "Funktionerna i en funktionskategori visas på spexsidor efter position och sedan namn. Ordningen ändras enklast under funktionskategorin.",
+    "showName": "Visa funktionens namn på spexsidor",
+    "noName": "Namnet visas inte",
+    "taskOrder": "Funktionernas ordning",
+    "taskOrderHelp": "Spexsidor visar funktionerna i den här ordningen när kategorin ordnas per funktion; flera personer på samma funktion står i bokstavsordning. Ändringen sparas direkt.",
+    "noTasks": "Kategorin har inga funktioner.",
+    "moveUp": "Flytta upp",
+    "moveDown": "Flytta ned",
+    "categoryOrder": "Kategoriernas ordning på spexsidor",
+    "categoryOrderHelp": "Spexsidor visar funktionskategorierna i den här ordningen. Ändringen sparas direkt."
   },
   "AdminRedirects": {
     "title": "Omdirigeringar",

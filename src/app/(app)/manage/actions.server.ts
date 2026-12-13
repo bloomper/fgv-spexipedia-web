@@ -133,6 +133,16 @@ export async function saveTaskAction(id: string | null, input: TaskInput) {
   });
 }
 
+export async function reorderTaskCategoriesAction(ids: string[]) {
+  requireIds(...ids);
+  return editor(async () => (await edit.taskCategoriesReorder(ids), null));
+}
+
+export async function reorderTasksAction(categoryId: string, ids: string[]) {
+  requireIds(categoryId, ...ids);
+  return editor(async () => (await edit.tasksReorder(categoryId, ids), null));
+}
+
 export async function retireAction(kind: BaseDataKind, id: string, retired: boolean) {
   requireIds(id);
   return admin(async () => (await edit.baseDataRetire(kind, id, retired), null));
