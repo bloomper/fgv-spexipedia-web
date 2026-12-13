@@ -86,6 +86,13 @@ describe("DatePicker", () => {
     expect(screen.queryByRole("option", { name: "Feb" })).not.toBeInTheDocument();
   });
 
+  it("opens an empty date on its default month", async () => {
+    render(<DatePicker defaultMonth="1984" />);
+    await userEvent.click(screen.getByRole("button", { name: /chooseDate/ }));
+
+    expect(await screen.findByRole("grid", { name: /januari 1984/ })).toBeInTheDocument();
+  });
+
   it("blocks an empty required date and goes back to the default on reset", async () => {
     render(
       <form aria-label="form">

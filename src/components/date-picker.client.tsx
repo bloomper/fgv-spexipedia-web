@@ -8,6 +8,7 @@ import { enUS, sv } from "react-day-picker/locale";
 import { CalendarIcon, X } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Calendar } from "@bloomper/fgv-web-ui/ui/calendar";
+import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@bloomper/fgv-web-ui/ui/popover";
 import { cn } from "@/utils/utils";
 
@@ -34,12 +35,22 @@ const parse = (value: string | undefined) => {
 
 const iso = (date: Date) => format(date, "yyyy-MM-dd");
 
+/** What a partial date accepts, as an input's `pattern`. */
+export const PARTIAL_DATE = "\\d{4}(-\\d{2}(-\\d{2})?)?";
+
+/** The year, or year and month, a partly typed date starts with: where its calendar opens. */
+const monthOf = (value: string | undefined) => parse(/^\d{4}(-\d{2})?/.exec(value?.trim() ?? "")?.[0]);
+
+/** A whole date only (`yyyy-MM-dd`): a year or a month alone is no day to select. */
+const parseDay = (value: string | undefined) => (value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? parse(value) : undefined);
+
 /**
  * A date field in the app's language, replacing `<input type="date">`, whose format, calendar and month names follow
  * the browser's language. The value is an ISO date (`yyyy-MM-dd`), or "" when empty, as with a native date input.
  *
  * With `name`, the value is submitted with the surrounding form. With `required`, an empty value blocks submission
- * through a visually hidden input, so the usual (translated) validation message is shown.
+ * through a visually hidden input, so the usual (translated) validation message is shown. `defaultMonth` (a year, a
+ * month or a date) is where the calendar opens while the field is empty, such as the year of a spex.
  */
 export function DatePicker({
   id,
@@ -52,6 +63,7 @@ export function DatePicker({
   min,
   max,
   placeholder,
+  defaultMonth,
   className,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
@@ -66,6 +78,7 @@ export function DatePicker({
   min?: string;
   max?: string;
   placeholder?: string;
+  defaultMonth?: string;
   className?: string;
   "aria-invalid"?: boolean;
   "aria-describedby"?: string;
@@ -130,7 +143,7 @@ export function DatePicker({
             locale={dateLib}
             formatters={calendarFormatters}
             selected={selected}
-            defaultMonth={selected ?? latest ?? earliest}
+            defaultMonth={selected ?? monthOf(defaultMonth) ?? latest ?? earliest}
             captionLayout="dropdown"
             startMonth={earliest}
             endMonth={latest}
@@ -169,6 +182,80 @@ export function DatePicker({
           onChange={() => undefined}
         />
       )}
+    </div>
+  );
+}
+
+/**
+ * A date as precise as it is known, typed as a year, a year and month, or a date (`1984`, `1984-05`, `1984-05-12`), or
+ * picked in a calendar beside the field. The calendar opens on the month typed so far, else on `defaultMonth`.
+ */
+export function PartialDatePicker({
+  id,
+  value,
+  onChange,
+  defaultMonth,
+  placeholder,
+}: {
+  id?: string;
+  value: string;
+  onChange: (value: string) => void;
+  defaultMonth?: string;
+  placeholder?: string;
+}) {
+  const locale = useLocale();
+  const t = useTranslations("Common");
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const selected = parseDay(value);
+  const dateLib = dateLocale(locale);
+
+  return (
+    <div className="flex items-center gap-1">
+      <Input
+        id={id}
+        pattern={PARTIAL_DATE}
+        inputMode="numeric"
+        placeholder={placeholder}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      <Popover
+        open={open}
+        onOpenChange={setOpen}
+      >
+        <PopoverTrigger
+          render={
+            <Button
+              ref={trigger}
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label={t("chooseDate")}
+            />
+          }
+        >
+          <CalendarIcon />
+        </PopoverTrigger>
+        <PopoverContent
+          className="w-auto p-0"
+          align="end"
+        >
+          <Calendar
+            mode="single"
+            locale={dateLib}
+            formatters={calendarFormatters}
+            selected={selected}
+            defaultMonth={selected ?? monthOf(value) ?? monthOf(defaultMonth)}
+            captionLayout="dropdown"
+            onSelect={(date) => {
+              onChange(date ? iso(date) : "");
+              setOpen(false);
+              trigger.current?.focus();
+            }}
+          />
+        </PopoverContent>
+      </Popover>
     </div>
   );
 }

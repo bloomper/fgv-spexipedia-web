@@ -656,7 +656,7 @@
     "venues": "Venues",
     "venuesHelp": "Where the production played at home, one per line in the order they are shown.",
     "tours": "Tours",
-    "toursHelp": "Shown in the Tours section. Dates as a year, a year and month, or a date: 1984, 1984-05 or 1984-05-12.",
+    "toursHelp": "Shown in the Tours section. Type dates as a year, a year and month, or a date (1984, 1984-05 or 1984-05-12), or pick one in the calendar.",
     "noTours": "No tours.",
     "addTour": "Add a tour",
     "removeTour": "Remove the tour",

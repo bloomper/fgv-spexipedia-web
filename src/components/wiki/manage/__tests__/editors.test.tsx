@@ -328,6 +328,28 @@ describe("The performances editor", () => {
     await userEvent.click(screen.getByRole("button", { name: "removeTour" }));
     expect(screen.getByText("noTours")).toBeInTheDocument();
   });
+
+  it("open the tour calendars on the date typed so far, else on the production's own year, and pick whole dates", async () => {
+    show(<PerformancesEditor spex={withPerformances(true)} />);
+
+    expect(screen.getByLabelText("tourFrom")).toHaveAttribute("placeholder", "2010");
+    await userEvent.click(screen.getAllByRole("button", { name: "chooseDate" })[0]);
+    expect(await screen.findByRole("grid", { name: /maj 1984/ })).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(screen.getAllByRole("button", { name: "chooseDate" })[1]);
+    expect(await screen.findByRole("grid", { name: /maj 1984/ })).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+
+    await userEvent.click(screen.getByRole("button", { name: "addTour" }));
+    await userEvent.type(screen.getAllByLabelText("tourPlace")[1], "Stockholm");
+    await userEvent.click(screen.getAllByRole("button", { name: "chooseDate" })[2]);
+    const calendar = await screen.findByRole("grid", { name: /januari 2010/ });
+
+    await userEvent.click(within(calendar).getByRole("button", { name: /12 januari 2010/ }));
+    expect(screen.getAllByLabelText("tourFrom")[1]).toHaveValue("2010-01-12");
+    await userEvent.click(screen.getAllByRole("button", { name: "chooseDate" })[3]);
+    expect(await screen.findByRole("grid", { name: /januari 2010/ })).toBeInTheDocument();
+  });
 });
 
 describe("The admin lists", () => {
