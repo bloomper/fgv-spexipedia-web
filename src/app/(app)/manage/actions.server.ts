@@ -15,6 +15,7 @@ import type {
   NumberInput,
   OrderInput,
   PageSectionInput,
+  PerformancesInput,
   PhotoSection,
   RevivalChangeInput,
   RevivalChangeKind,
@@ -200,6 +201,29 @@ export async function setFactsAction(spexId: string, facts: FactInput[]) {
         spexId,
         facts.map((fact) => ({ kindId: fact.kindId, value: fact.value?.trim().slice(0, 1000) || null }))
       ),
+      null
+    )
+  );
+}
+
+/** The number of performances, the home venues and the tours of a production (spec 4.2). */
+export async function setPerformancesAction(spexId: string, input: PerformancesInput) {
+  requireIds(spexId);
+  const text = (value: string | null | undefined, max: number) => value?.trim().slice(0, max) || null;
+
+  return author(
+    async () => (
+      await edit.spexPageSetPerformances(spexId, {
+        performances: input.performances ?? null,
+        venues: input.venues.map((venue) => venue.trim().slice(0, 200)).filter(Boolean),
+        tours: input.tours.map((tour) => ({
+          place: tour.place.trim().slice(0, 200),
+          from: text(tour.from, 10),
+          to: text(tour.to, 10),
+          performances: tour.performances ?? null,
+          note: text(tour.note, 1000),
+        })),
+      }),
       null
     )
   );

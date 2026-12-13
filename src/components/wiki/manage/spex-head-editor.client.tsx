@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Archive, ArchiveRestore, Eye, EyeOff, Plus, Save } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowDown, ArrowUp, Eye, EyeOff, Plus, Save, Trash2 } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { cn } from "@/utils/utils";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
@@ -28,6 +28,7 @@ import {
   savePageAction,
   setFactsAction,
   setPagePublishedAction,
+  setPerformancesAction,
 } from "@/app/(app)/manage/actions.server";
 import type { EditKind, SpexEditData } from "@/lib/wiki/edit.server";
 import { useServerState } from "@/hooks/use-server-state.client";
@@ -495,6 +496,209 @@ export function FactsEditor({ spex, factKinds }: { spex: SpexEditData; factKinds
         disabled={pending}
       >
         <Save aria-hidden /> {t("saveFacts")}
+      </Button>
+    </form>
+  );
+}
+
+type TourRow = { place: string; from: string; to: string; performances: string; note: string };
+
+const emptyTour = (): TourRow => ({ place: "", from: "", to: "", performances: "", note: "" });
+
+/** A whole number from a field, or null when it is empty. */
+const wholeNumber = (value: string) => (value.trim() === "" ? null : Number(value));
+
+/**
+ * Where and how often the production played (spec 4.2): the number of performances, kept by hand (home and on tour
+ * together), the home venues in order and the tours. They are the production's own: a revival never shows its
+ * original's, and Nyuppsättning fills in a revival's premiere, venues and number when it is closed there.
+ */
+export function PerformancesEditor({ spex }: { spex: SpexEditData }) {
+  const t = useTranslations("Manage");
+  const { save, pending } = useSave();
+  const page = spex.page;
+  const [values, setValues] = useServerState(
+    {
+      performances: page?.performances?.toString() ?? "",
+      venues: (page?.venues ?? []).join("\n"),
+      tours: (page?.tours ?? []).map((tour) => ({
+        place: tour.place,
+        from: tour.from ?? "",
+        to: tour.to ?? "",
+        performances: tour.performances?.toString() ?? "",
+        note: tour.note ?? "",
+      })),
+    },
+    (value) => JSON.stringify(value)
+  );
+  const setTour = (index: number, field: keyof TourRow, value: string) =>
+    setValues({
+      ...values,
+      tours: values.tours.map((tour, i) => (i === index ? { ...tour, [field]: value } : tour)),
+    });
+  const move = (index: number, by: number) => {
+    const tours = [...values.tours];
+
+    [tours[index], tours[index + by]] = [tours[index + by], tours[index]];
+    setValues({ ...values, tours });
+  };
+
+  return (
+    <form
+      className="space-y-5"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void save(() =>
+          setPerformancesAction(spex.id, {
+            performances: wholeNumber(values.performances),
+            venues: values.venues.split("\n").map((venue) => venue.trim()).filter(Boolean),
+            tours: values.tours
+              .filter((tour) => tour.place.trim())
+              .map((tour) => ({
+                place: tour.place.trim(),
+                from: tour.from.trim() || null,
+                to: tour.to.trim() || null,
+                performances: wholeNumber(tour.performances),
+                note: tour.note.trim() || null,
+              })),
+          })
+        );
+      }}
+    >
+      {spex.revival && <p className="text-muted-foreground text-xs">{t("performancesRevivalHelp")}</p>}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="performances">{t("performances")}</Label>
+          <Input
+            id="performances"
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={100000}
+            step={1}
+            value={values.performances}
+            onChange={(event) => setValues({ ...values, performances: event.target.value })}
+          />
+          <p className="text-muted-foreground text-xs">{t("performancesHelp")}</p>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="venues">{t("venues")}</Label>
+          <Textarea
+            id="venues"
+            rows={3}
+            value={values.venues}
+            onChange={(event) => setValues({ ...values, venues: event.target.value })}
+          />
+          <p className="text-muted-foreground text-xs">{t("venuesHelp")}</p>
+        </div>
+      </div>
+      <fieldset className="space-y-3">
+        <legend className="text-sm font-medium">{t("tours")}</legend>
+        <p className="text-muted-foreground text-xs">{t("toursHelp")}</p>
+        {values.tours.length === 0 && <p className="text-muted-foreground text-sm">{t("noTours")}</p>}
+        {values.tours.map((tour, index) => (
+          <div
+            key={index}
+            className="border-border grid gap-3 rounded-md border p-3 sm:grid-cols-[2fr_1fr_1fr_1fr]"
+          >
+            <div className="space-y-1.5">
+              <Label htmlFor={`tour-${index}-place`}>{t("tourPlace")}</Label>
+              <Input
+                id={`tour-${index}-place`}
+                maxLength={200}
+                value={tour.place}
+                onChange={(event) => setTour(index, "place", event.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor={`tour-${index}-from`}>{t("tourFrom")}</Label>
+              <Input
+                id={`tour-${index}-from`}
+                pattern={DATE}
+                placeholder="1984-05-12"
+                value={tour.from}
+                onChange={(event) => setTour(index, "from", event.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor={`tour-${index}-to`}>{t("tourTo")}</Label>
+              <Input
+                id={`tour-${index}-to`}
+                pattern={DATE}
+                placeholder="1984-05-14"
+                value={tour.to}
+                onChange={(event) => setTour(index, "to", event.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor={`tour-${index}-performances`}>{t("tourPerformances")}</Label>
+              <Input
+                id={`tour-${index}-performances`}
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={100000}
+                step={1}
+                value={tour.performances}
+                onChange={(event) => setTour(index, "performances", event.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5 sm:col-span-3">
+              <Label htmlFor={`tour-${index}-note`}>{t("tourNote")}</Label>
+              <Input
+                id={`tour-${index}-note`}
+                maxLength={1000}
+                value={tour.note}
+                onChange={(event) => setTour(index, "note", event.target.value)}
+              />
+            </div>
+            <div className="flex items-end gap-1">
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                aria-label={t("moveTourUp")}
+                disabled={index === 0}
+                onClick={() => move(index, -1)}
+              >
+                <ArrowUp aria-hidden />
+              </Button>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                aria-label={t("moveTourDown")}
+                disabled={index === values.tours.length - 1}
+                onClick={() => move(index, 1)}
+              >
+                <ArrowDown aria-hidden />
+              </Button>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                aria-label={t("removeTour")}
+                onClick={() => setValues({ ...values, tours: values.tours.filter((_, i) => i !== index) })}
+              >
+                <Trash2 aria-hidden />
+              </Button>
+            </div>
+          </div>
+        ))}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => setValues({ ...values, tours: [...values.tours, emptyTour()] })}
+        >
+          <Plus aria-hidden /> {t("addTour")}
+        </Button>
+      </fieldset>
+      <Button
+        type="submit"
+        disabled={pending}
+      >
+        <Save aria-hidden /> {t("savePerformances")}
       </Button>
     </form>
   );

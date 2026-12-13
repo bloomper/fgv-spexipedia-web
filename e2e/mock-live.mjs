@@ -10,7 +10,7 @@ const SEEDED_AT = "2026-11-01T10:00:00Z";
 
 /** Ids the mock makes, UUIDv7-shaped as the web's ID check wants. */
 let counter = 0;
-/** The server's default section kinds (its V1_10 migration): number, content, names and subtitles. */
+/** The server's default section kinds (its V1_10 and V1_15 migrations): number, content, names and subtitles. */
 const SECTIONS = [
   [701, "GROUP", "Ensemblen", "The ensemble", "Gruppbilden", "The group photo"],
   [702, "CHARACTERS", "Roller", "Characters", "Rollfigurer och de som spelade dem", "Characters and who played them"],
@@ -23,6 +23,7 @@ const SECTIONS = [
   [709, "BOARD", "Direktionen", "The board", "Spexets direktion", "The spex's board"],
   [710, "TASKS", "Medverkande", "Crew and cast", "Vem gjorde vad", "Who did what"],
   [711, "IMAGES", "Övriga bilder", "Other images", "Fler bilder från spexet", "More images from the spex"],
+  [713, "TOURS", "Turnéer", "Tours", "Där spexet spelade på turné", "Where the spex played on tour"],
   [712, "LINKS", "Mer om spexet", "More about the spex", "I FGV:s andra tjänster", "In FGV's other services"],
   [721, "SPEXFLIX_VIDEO", "Film", "Video", "Från Spexflix", "From Spexflix"],
   [722, "SPEXGRAM", "Foton", "Photos", "Från Spexgram", "From Spexgram"],
@@ -264,8 +265,7 @@ function freshState() {
         position,
       })),
       ...[
-        ["Spelplats", "Venue", "TEXT"],
-        ["Antal föreställningar", "Performances", "TEXT"],
+        ["Handlingen utspelar sig", "Setting", "TEXT"],
         ["Sista föreställningen", "Last performance", "DATE"],
       ].map(([nameSv, nameEn, valueType], position) => ({
         type: "FACT",
@@ -1336,6 +1336,17 @@ export function answerLive(op, variables, persona, recorded) {
 export function patchSpexPage(json, locale) {
   const spex = json.data?.spex;
 
+  if (spex?.page && !spex.page.venues) {
+    // Recorded while the venue and the number of performances were facts (the server's V1_15 moved them)
+    const facts = spex.page.facts ?? [];
+    const venue = facts.find((fact) => fact.kind?.id?.endsWith("000000000501"))?.value;
+    const count = facts.find((fact) => fact.kind?.id?.endsWith("000000000502"))?.value?.match(/\d+/)?.[0];
+
+    spex.page.facts = facts.filter((fact) => !/00000000050[12]$/.test(fact.kind?.id ?? ""));
+    spex.page.venues = venue ? [venue] : [];
+    spex.page.performances = count ? Number(count) : null;
+    spex.page.tours = [];
+  }
   if (!spex || spex.sections) {
     return json;
   }

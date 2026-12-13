@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { formatBytes, formatDay, formatDurationMs, formatInstant, formatPeriod, formatTaken } from "@/utils/format";
+import {
+  formatBytes,
+  formatDay,
+  formatDurationMs,
+  formatInstant,
+  formatPartialDate,
+  formatPartialPeriod,
+  formatPeriod,
+  formatTaken,
+} from "@/utils/format";
 
 describe("format", () => {
   it("formats instants as yyyy-mm-dd hh:mm in Swedish time", () => {
@@ -19,6 +28,19 @@ describe("format", () => {
     expect(formatPeriod("1975-02-14", "1975-02-16", "sv")).toBe("14–16 februari 1975");
     expect(formatPeriod("1975-02-14", null, "sv")).toBe("14 februari 1975");
     expect(formatPeriod("1975-01-30", "1975-02-02", "en")).toBe("January 30, 1975 – February 2, 1975");
+  });
+
+  it("formats dates and periods as precisely as they are known", () => {
+    expect(formatPartialDate("1985", "sv")).toBe("1985");
+    expect(formatPartialDate("1985-05", "sv")).toBe("maj 1985");
+    expect(formatPartialDate("1985-05", "en")).toBe("May 1985");
+    expect(formatPartialDate("1985-05-12", "sv")).toBe("12 maj 1985");
+    expect(formatPartialDate("maj", "sv")).toBeNull();
+    expect(formatPartialPeriod("1985-05-10", "1985-05-12", "sv")).toBe("10–12 maj 1985");
+    expect(formatPartialPeriod("1985-05", "1985-06-02", "sv")).toBe("maj 1985 – 2 juni 1985");
+    expect(formatPartialPeriod("1985", "1985", "sv")).toBe("1985");
+    expect(formatPartialPeriod(null, "1985-06", "sv")).toBe("– juni 1985");
+    expect(formatPartialPeriod(null, null, "sv")).toBeNull();
   });
 
   it("formats local date-times, sizes and lengths", () => {

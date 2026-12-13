@@ -76,6 +76,7 @@ const SpexPageQuery = graphql(`
       page {
         premiere introduction shortDescription descriptionHtml synopsisHtml vestDescriptionHtml published lastModifiedAt
         facts { kind { id name valueType } value }
+        performances venues tours { place from to performances note }
         vestWornBy { ...CreditFields }
         rebus { ...ImageFields }
         rebusSolution { ...ImageFields }

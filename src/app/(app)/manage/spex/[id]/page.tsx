@@ -15,6 +15,7 @@ import { RevisionList } from "@/components/wiki/revision-list";
 import { buttonVariants } from "@bloomper/fgv-web-ui/ui/button";
 import {
   FactsEditor,
+  PerformancesEditor,
   SpexBaseDataEditor,
   SpexProductions,
   SpexTextsEditor,
@@ -64,6 +65,7 @@ export default async function ManageSpexPage({ params }: Props) {
       "base",
       "texts",
       "facts",
+      "performances",
       "sections",
       "media",
       ...(viewer.editor ? ["characters", "scenes", "numbers"] : []),
@@ -126,6 +128,12 @@ export default async function ManageSpexPage({ params }: Props) {
               spex={spex}
               factKinds={kinds?.factKinds ?? []}
             />
+          </SpexSection>
+          <SpexSection
+            id="edit-performances"
+            title={t("editSections.performances")}
+          >
+            <PerformancesEditor spex={spex} />
           </SpexSection>
           <SpexSection
             id="edit-sections"

@@ -14,6 +14,7 @@ import type {
   NumberInput,
   OrderInput,
   PageSectionInput,
+  PerformancesInput,
   PhotoSection,
   RevivalChangeInput,
   RevivalChangeKind,
@@ -195,6 +196,7 @@ const SpexEditQuery = graphql(`
         premiere introduction shortDescription description synopsis vestDescription published
         revisionIds { introduction description synopsis }
         facts { kind { id } value }
+        performances venues tours { place from to performances note }
         vestWornBy { ...EditCredit }
         rebus { ...ImageFields }
         rebusSolution { ...ImageFields }
@@ -243,6 +245,9 @@ const SpexSetSections = graphql(
 );
 const SpexPageSetFacts = graphql(
   `mutation SpexPageSetFacts($spexId: ID!, $facts: [FactInput!]!) { spexPageSetFacts(spexId: $spexId, facts: $facts) { published } }`
+);
+const SpexPageSetPerformances = graphql(
+  `mutation SpexPageSetPerformances($spexId: ID!, $input: PerformancesInput!) { spexPageSetPerformances(spexId: $spexId, input: $input) { published } }`
 );
 const SpexPageSetPhotos = graphql(
   `mutation SpexPageSetPhotos($spexId: ID!, $section: PhotoSection!, $characterId: ID, $itemIds: [ID!]!) { spexPageSetPhotos(spexId: $spexId, section: $section, characterId: $characterId, itemIds: $itemIds) { published } }`
@@ -321,6 +326,8 @@ export const spexSetSections = (spexId: string, sections: PageSectionInput[]) =>
   runMutation(SpexSetSections, { spexId, sections });
 export const spexPageSetFacts = (spexId: string, facts: FactInput[]) =>
   runMutation(SpexPageSetFacts, { spexId, facts });
+export const spexPageSetPerformances = (spexId: string, input: PerformancesInput) =>
+  runMutation(SpexPageSetPerformances, { spexId, input });
 export const spexPageSetPhotos = (
   spexId: string,
   section: PhotoSection,
