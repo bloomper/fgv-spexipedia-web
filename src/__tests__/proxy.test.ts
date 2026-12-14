@@ -129,6 +129,17 @@ describe("proxy", () => {
     expect(response.headers.get("location")).toBe("http://localhost/spex/1984-lasse-maja");
   });
 
+  it("sends a number addressed by its id to its anchor on its spex's page", async () => {
+    spexAddressByIdMock.mockResolvedValue("/spex/1984-lasse-maja#number-0190aaaa-0000-7000-8000-000000000002");
+
+    const response = await proxy(request("/numbers/0190aaaa-0000-7000-8000-000000000002"));
+
+    expect(response.status).toBe(308);
+    expect(response.headers.get("location")).toBe(
+      "http://localhost/spex/1984-lasse-maja#number-0190aaaa-0000-7000-8000-000000000002"
+    );
+  });
+
   it("looks nothing up for its own pages or for anything but GET", async () => {
     await proxy(request("/spex/1984-lasse-maja"));
     await proxy(new NextRequest(new URL("http://localhost/Spexets_traditioner"), { method: "POST" }));

@@ -94,7 +94,8 @@ type Documents = {
     "mutation NumberCreate($spexId: ID!, $input: NumberInput!) { numberCreate(spexId: $spexId, input: $input) { id } }": typeof types.NumberCreateDocument,
     "mutation NumberUpdate($id: ID!, $input: NumberInput!) { numberUpdate(id: $id, input: $input) { id } }": typeof types.NumberUpdateDocument,
     "mutation CreditResolve($numberId: ID!, $kindId: ID!, $position: Int!, $credit: CreditInput!) { creditResolve(numberId: $numberId, kindId: $kindId, position: $position, credit: $credit) { id } }": typeof types.CreditResolveDocument,
-    "\n  query UnresolvedCredits($limit: Int!, $offset: Int!) {\n    unresolvedCredits(limit: $limit, offset: $offset) {\n      total\n      credits { position name kind { id name } number { id title act spex { id slug title year } } }\n    }\n  }\n": typeof types.UnresolvedCreditsDocument,
+    "\n  query UnresolvedCredits($limit: Int!, $offset: Int!, $q: String, $kindIds: [ID!], $categoryIds: [ID!]) {\n    unresolvedCredits(limit: $limit, offset: $offset, q: $q, kindIds: $kindIds, categoryIds: $categoryIds) {\n      total\n      credits { position name kind { id name } number { id title act spex { id slug title year } } }\n    }\n  }\n": typeof types.UnresolvedCreditsDocument,
+    "\n  query UnresolvedCreditFilters {\n    kinds(type: CREDIT, includeRetired: true) { id name retired }\n    spexCategories(includeRetired: true) { id name retired }\n  }\n": typeof types.UnresolvedCreditFiltersDocument,
     "mutation NumberDelete($id: ID!) { numberDelete(id: $id) }": typeof types.NumberDeleteDocument,
     "mutation NumbersPaste($spexId: ID!, $text: String!) { numbersPaste(spexId: $spexId, text: $text) { id } }": typeof types.NumbersPasteDocument,
     "mutation NumbersReorder($spexId: ID!, $items: [OrderInput!]!) { numbersReorder(spexId: $spexId, items: $items) { id } }": typeof types.NumbersReorderDocument,
@@ -215,7 +216,8 @@ const documents: Documents = {
     "mutation NumberCreate($spexId: ID!, $input: NumberInput!) { numberCreate(spexId: $spexId, input: $input) { id } }": types.NumberCreateDocument,
     "mutation NumberUpdate($id: ID!, $input: NumberInput!) { numberUpdate(id: $id, input: $input) { id } }": types.NumberUpdateDocument,
     "mutation CreditResolve($numberId: ID!, $kindId: ID!, $position: Int!, $credit: CreditInput!) { creditResolve(numberId: $numberId, kindId: $kindId, position: $position, credit: $credit) { id } }": types.CreditResolveDocument,
-    "\n  query UnresolvedCredits($limit: Int!, $offset: Int!) {\n    unresolvedCredits(limit: $limit, offset: $offset) {\n      total\n      credits { position name kind { id name } number { id title act spex { id slug title year } } }\n    }\n  }\n": types.UnresolvedCreditsDocument,
+    "\n  query UnresolvedCredits($limit: Int!, $offset: Int!, $q: String, $kindIds: [ID!], $categoryIds: [ID!]) {\n    unresolvedCredits(limit: $limit, offset: $offset, q: $q, kindIds: $kindIds, categoryIds: $categoryIds) {\n      total\n      credits { position name kind { id name } number { id title act spex { id slug title year } } }\n    }\n  }\n": types.UnresolvedCreditsDocument,
+    "\n  query UnresolvedCreditFilters {\n    kinds(type: CREDIT, includeRetired: true) { id name retired }\n    spexCategories(includeRetired: true) { id name retired }\n  }\n": types.UnresolvedCreditFiltersDocument,
     "mutation NumberDelete($id: ID!) { numberDelete(id: $id) }": types.NumberDeleteDocument,
     "mutation NumbersPaste($spexId: ID!, $text: String!) { numbersPaste(spexId: $spexId, text: $text) { id } }": types.NumbersPasteDocument,
     "mutation NumbersReorder($spexId: ID!, $items: [OrderInput!]!) { numbersReorder(spexId: $spexId, items: $items) { id } }": types.NumbersReorderDocument,
@@ -593,7 +595,11 @@ export function graphql(source: "mutation CreditResolve($numberId: ID!, $kindId:
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query UnresolvedCredits($limit: Int!, $offset: Int!) {\n    unresolvedCredits(limit: $limit, offset: $offset) {\n      total\n      credits { position name kind { id name } number { id title act spex { id slug title year } } }\n    }\n  }\n"): (typeof documents)["\n  query UnresolvedCredits($limit: Int!, $offset: Int!) {\n    unresolvedCredits(limit: $limit, offset: $offset) {\n      total\n      credits { position name kind { id name } number { id title act spex { id slug title year } } }\n    }\n  }\n"];
+export function graphql(source: "\n  query UnresolvedCredits($limit: Int!, $offset: Int!, $q: String, $kindIds: [ID!], $categoryIds: [ID!]) {\n    unresolvedCredits(limit: $limit, offset: $offset, q: $q, kindIds: $kindIds, categoryIds: $categoryIds) {\n      total\n      credits { position name kind { id name } number { id title act spex { id slug title year } } }\n    }\n  }\n"): (typeof documents)["\n  query UnresolvedCredits($limit: Int!, $offset: Int!, $q: String, $kindIds: [ID!], $categoryIds: [ID!]) {\n    unresolvedCredits(limit: $limit, offset: $offset, q: $q, kindIds: $kindIds, categoryIds: $categoryIds) {\n      total\n      credits { position name kind { id name } number { id title act spex { id slug title year } } }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query UnresolvedCreditFilters {\n    kinds(type: CREDIT, includeRetired: true) { id name retired }\n    spexCategories(includeRetired: true) { id name retired }\n  }\n"): (typeof documents)["\n  query UnresolvedCreditFilters {\n    kinds(type: CREDIT, includeRetired: true) { id name retired }\n    spexCategories(includeRetired: true) { id name retired }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

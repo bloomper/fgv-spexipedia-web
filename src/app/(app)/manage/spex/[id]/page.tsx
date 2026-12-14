@@ -9,6 +9,7 @@ import { getBaseData, getEditKinds, getSpexEdit } from "@/lib/wiki/edit.server";
 import { getViewer } from "@/lib/wiki/viewer.server";
 import { privateMetadata } from "@/lib/wiki/metadata.server";
 import { PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
+import { AnchorTarget } from "@/components/wiki/anchor-target.client";
 import { SpexSection } from "@/components/wiki/spex-section";
 import { SectionRail } from "@/components/wiki/section-rail.client";
 import { RevisionList } from "@/components/wiki/revision-list";
@@ -78,6 +79,7 @@ export default async function ManageSpexPage({ params }: Props) {
     return (
       <div className="mx-auto flex w-full max-w-7xl gap-10 p-4 md:p-8">
         <div className="min-w-0 flex-1 space-y-8">
+          <AnchorTarget />
           <PageHeader
             title={t("editSpex", { title: `${spex.title} (${spex.year})` })}
             actions={

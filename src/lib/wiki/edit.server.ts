@@ -305,11 +305,17 @@ const CreditResolve = graphql(
   `mutation CreditResolve($numberId: ID!, $kindId: ID!, $position: Int!, $credit: CreditInput!) { creditResolve(numberId: $numberId, kindId: $kindId, position: $position, credit: $credit) { id } }`
 );
 const UnresolvedCreditsQuery = graphql(`
-  query UnresolvedCredits($limit: Int!, $offset: Int!) {
-    unresolvedCredits(limit: $limit, offset: $offset) {
+  query UnresolvedCredits($limit: Int!, $offset: Int!, $q: String, $kindIds: [ID!], $categoryIds: [ID!]) {
+    unresolvedCredits(limit: $limit, offset: $offset, q: $q, kindIds: $kindIds, categoryIds: $categoryIds) {
       total
       credits { position name kind { id name } number { id title act spex { id slug title year } } }
     }
+  }
+`);
+const UnresolvedCreditFiltersQuery = graphql(`
+  query UnresolvedCreditFilters {
+    kinds(type: CREDIT, includeRetired: true) { id name retired }
+    spexCategories(includeRetired: true) { id name retired }
   }
 `);
 const NumberDelete = graphql(`mutation NumberDelete($id: ID!) { numberDelete(id: $id) }`);
@@ -364,8 +370,21 @@ export const numberUpdate = (id: string, input: NumberInput) => runMutation(Numb
 export const numberDelete = (id: string) => runMutation(NumberDelete, { id });
 export const creditResolve = (numberId: string, kindId: string, position: number, credit: CreditInput) =>
   runMutation(CreditResolve, { numberId, kindId, position, credit });
-export const getUnresolvedCredits = async (limit: number, offset = 0) =>
-  (await runQuery(UnresolvedCreditsQuery, { limit, offset }))?.unresolvedCredits;
+/** What the list of unresolved credits is narrowed to: a text, credit kinds and spex categories by id. */
+export type UnresolvedCreditFilter = { q?: string; kindIds?: string[]; categoryIds?: string[] };
+
+export const getUnresolvedCredits = async (limit: number, offset = 0, filter: UnresolvedCreditFilter = {}) =>
+  (
+    await runQuery(UnresolvedCreditsQuery, {
+      limit,
+      offset,
+      q: filter.q || null,
+      kindIds: filter.kindIds?.length ? filter.kindIds : null,
+      categoryIds: filter.categoryIds?.length ? filter.categoryIds : null,
+    })
+  )?.unresolvedCredits;
+/** The credit kinds and spex categories the list of unresolved credits can be narrowed to. */
+export const getUnresolvedCreditFilters = async () => runQuery(UnresolvedCreditFiltersQuery, {});
 export const numbersPaste = (spexId: string, text: string) => runMutation(NumbersPaste, { spexId, text });
 export const numbersReorder = (spexId: string, items: OrderInput[]) => runMutation(NumbersReorder, { spexId, items });
 export const revivalSetChanges = (revivalId: string, kind: RevivalChangeKind, changes: RevivalChangeInput[]) =>

@@ -19,8 +19,11 @@ export function UnresolvedCredits({
   data,
   page,
   pageSize,
+  filtered = false,
 }: {
   data: UnresolvedCreditsData;
+  /** Whether the filters narrow the list, so that an empty one says that nothing matches. */
+  filtered?: boolean;
   /** The page shown, counted from 1. */
   page: number;
   pageSize: number;
@@ -30,7 +33,7 @@ export function UnresolvedCredits({
   const pages = Math.max(1, Math.ceil(data.total / pageSize));
 
   if (data.credits.length === 0) {
-    return <DataEmpty title={t("empty")} />;
+    return <DataEmpty title={filtered ? t("noneMatch") : t("empty")} />;
   }
   return (
     <div className="space-y-6">

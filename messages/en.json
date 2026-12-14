@@ -953,6 +953,13 @@
     "imageKindsLink": "Kinds → Images"
   },
   "UnresolvedCredits": {
+    "descriptionFiltered": "{count, plural, =0 {No unresolved names match the filter.} one {# unresolved name matches the filter.} other {# unresolved names match the filter.}}",
+    "noneMatch": "No unresolved credits match the filter.",
+    "filters": "Filter unresolved credits",
+    "search": "Search name, number or spex",
+    "kind": "Credit",
+    "category": "Category",
+    "reset": "Clear filter",
     "title": "Unresolved credits",
     "description": "{count, plural, =0 {No imported names are waiting.} one {# imported name is waiting for someone to say who it is.} other {# imported names are waiting for someone to say who they are.}} Only editors see them until they are resolved.",
     "empty": "Every credit is resolved.",

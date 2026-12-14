@@ -59,4 +59,21 @@ describe("spex by id", () => {
     fetch.mockResolvedValue({ json: async () => ({ data: { spex: null } }) });
     expect(await spexAddressById("/spex/00000000-0000-7000-a000-000000000001", "http://api/graphql")).toBeNull();
   });
+
+  it("sends a number's address to its anchor on its spex's page", async () => {
+    const number = "00000000-0000-7000-a000-000000000002";
+    const fetch = vi.fn().mockResolvedValue({
+      json: async () => ({ data: { number: { id: number, spex: { slug: "1984-lasse-maja" } } } }),
+    });
+
+    vi.stubGlobal("fetch", fetch);
+    expect(await spexAddressById(`/numbers/${number}`, "http://api/graphql")).toBe(
+      `/spex/1984-lasse-maja#number-${number}`
+    );
+    expect(JSON.parse(fetch.mock.calls[0][1].body).variables).toEqual({ id: number });
+    expect(await spexAddressById("/numbers/not-an-id", "http://api/graphql")).toBeNull();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    fetch.mockResolvedValue({ json: async () => ({ data: { number: null } }) });
+    expect(await spexAddressById(`/numbers/${number}`, "http://api/graphql")).toBeNull();
+  });
 });

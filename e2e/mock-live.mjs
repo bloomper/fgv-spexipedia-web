@@ -94,12 +94,19 @@ const wikiLinks = (body) => [...(body ?? "").matchAll(/\[\[([^\]|]+)(?:\|[^\]]+)
 
 let recordedArticles = { articles: [], articleCategories: [] };
 let recordedSpex = [];
+/** Each recorded spex page's numbers, with the page's slug. */
+let recordedNumbers = [];
 let state;
 
 /** Takes the seed from the recording: the articles and categories visitors saw, and every spex for the search. */
 export function seedFrom(recorded) {
   recordedArticles = recorded[ARTICLES_KEY]?.data ?? recordedArticles;
   recordedSpex = recorded["SpexBrowse {}"]?.data?.spexAll ?? [];
+  recordedNumbers = Object.entries(recorded)
+    .filter(([key]) => key.startsWith("SpexPage "))
+    .flatMap(([, value]) =>
+      (value?.data?.spex?.numbers ?? []).map((number) => ({ id: number.id, slug: value.data.spex.slug }))
+    );
   reset();
 }
 
@@ -1021,6 +1028,13 @@ const OPERATIONS = {
     const spex = recordedSpex.find((each) => each.id === id);
 
     return { spex: spex ? { slug: spex.slug, __typename: "Spex" } : null };
+  },
+  NumberSpexSlug: ({ id }) => {
+    const number = recordedNumbers.find((each) => each.id === id);
+
+    return {
+      number: number ? { id: number.id, spex: { slug: number.slug, __typename: "Spex" }, __typename: "Number" } : null,
+    };
   },
 
   // Administration
