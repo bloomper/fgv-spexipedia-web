@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import type Hls from "hls.js";
 import { ExternalLink } from "lucide-react";
+import { playsHlsNatively } from "@/utils/hls";
 
 export type EmbeddedVideoData = {
   id: string;
@@ -17,9 +18,9 @@ export type EmbeddedVideoData = {
 
 /**
  * A Spexflix video in a section of a spex page (spec 4.2.1), played from Spexflix's media hostname with the signed
- * addresses Spexipedia's server got for the viewer: natively where the browser plays HLS (Safari), else with hls.js,
- * loaded only when a page has a video. It starts where the author chose, and its chapters seek. Plays here are not
- * counted in Spexflix.
+ * addresses Spexipedia's server got for the viewer: natively in Safari, else with hls.js (Chrome included, see
+ * {@link playsHlsNatively}), loaded only when a page has a video. It starts where the author chose, and its chapters
+ * seek. Plays here are not counted in Spexflix.
  */
 export function EmbeddedVideo({ video }: { video: EmbeddedVideoData }) {
   const t = useTranslations("SpexPage");
@@ -50,7 +51,7 @@ export function EmbeddedVideo({ video }: { video: EmbeddedVideoData }) {
     };
 
     setFailed(false);
-    if (media.canPlayType("application/vnd.apple.mpegurl")) {
+    if (playsHlsNatively(media)) {
       playNatively();
     } else {
       void import("hls.js").then(({ default: HlsClass }) => {
