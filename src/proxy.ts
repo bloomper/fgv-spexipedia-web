@@ -32,8 +32,10 @@ export async function proxy(request: NextRequest) {
 
   if (spexAddress) {
     const url = request.nextUrl.clone();
+    const [pathname, anchor] = spexAddress.split("#");
 
-    url.pathname = spexAddress;
+    url.pathname = pathname;
+    url.hash = anchor ?? "";
     return NextResponse.redirect(url, 308);
   }
 

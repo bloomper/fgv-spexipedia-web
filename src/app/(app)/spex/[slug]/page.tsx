@@ -20,6 +20,7 @@ import { AppLinks, isSpexPageLink } from "@/components/wiki/app-links";
 import { isUnspecifiedKind } from "@/utils/kinds";
 import { RecordCard } from "@/components/wiki/record-card.client";
 import { EmbeddedVideo } from "@/components/wiki/embedded-video.client";
+import { AnchorTarget } from "@/components/wiki/anchor-target.client";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { buttonVariants } from "@bloomper/fgv-web-ui/ui/button";
 import { formatDay, formatPartialPeriod } from "@/utils/format";
@@ -582,6 +583,7 @@ export default async function SpexPage({ params }: Props) {
           sections={sections}
           label={t("onThisPage")}
         />
+        <AnchorTarget />
 
         {shown.map(({ section, anchor, body }) => (
           <SpexSection

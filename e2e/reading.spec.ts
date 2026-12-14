@@ -106,6 +106,20 @@ test.describe("Reading", () => {
     await expect(page).toHaveURL(/\/spex\/1948-bojan$/);
   });
 
+  test("the other applications' address of a number leads to it on its spex page, in view and marked", async ({
+    page,
+  }) => {
+    const id = "c734bd70-339a-337e-848e-1b02aa28ef59";
+
+    await page.goto(`/numbers/${id}`);
+    await expect(page).toHaveURL(new RegExp(`/spex/1956-napoleon#number-${id}$`));
+
+    const number = page.locator(`[id="number-${id}"]`).filter({ visible: true });
+
+    await expect(number).toHaveAttribute("data-anchor-target", "");
+    await expect(number).toBeInViewport();
+  });
+
   test("a spex that is not there says so", async ({ page }) => {
     // The page streams, so the status is sent before the spex is looked up; the page itself says not found
     await page.goto("/spex/1900-finns-inte");

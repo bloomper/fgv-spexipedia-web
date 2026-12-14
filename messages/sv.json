@@ -953,6 +953,13 @@
     "imageKindsLink": "Sorter → Bilder"
   },
   "UnresolvedCredits": {
+    "descriptionFiltered": "{count, plural, =0 {Inga olösta namn matchar filtret.} one {# olöst namn matchar filtret.} other {# olösta namn matchar filtret.}}",
+    "noneMatch": "Inga olösta medverkande matchar filtret.",
+    "filters": "Filtrera olösta medverkande",
+    "search": "Sök namn, nummer eller spex",
+    "kind": "Medverkande",
+    "category": "Kategori",
+    "reset": "Rensa filtret",
     "title": "Olösta medverkande",
     "description": "{count, plural, =0 {Inga namn från importen väntar.} one {# namn från importen väntar på att någon säger vem det är.} other {# namn från importen väntar på att någon säger vilka de är.}} De visas bara för redaktörer tills de är lösta.",
     "empty": "Alla medverkande är lösta.",

@@ -8,6 +8,7 @@
 const OWN = new Set([
   "",
   "spex",
+  "numbers",
   "books",
   "categories",
   "recordings",
@@ -86,28 +87,50 @@ export async function lookupRedirect(title: string, endpoint: string | undefined
   }
 }
 
-const SPEX_BY_ID = /^\/spex\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/?$/i;
+const UUID = "([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})";
+const SPEX_BY_ID = new RegExp(`^/spex/${UUID}/?$`, "i");
+const NUMBER_BY_ID = new RegExp(`^/numbers/${UUID}/?$`, "i");
 
 /**
- * The other applications link to a spex by its id; the page lives at its slug. The id's spex address, or null when the
- * path is not one or the server does not know the id (the page then says not found).
+ * The other applications link to a spex by its id, and to a number by its id (`/numbers/<id>`); the page lives at the
+ * spex's slug, a number at its anchor there. The address to send them on to, or null when the path is not one or the
+ * server does not know the id (the page then says not found). A real redirect keeps the anchor, which a page that has
+ * started streaming cannot.
  */
 export async function spexAddressById(pathname: string, endpoint: string | undefined): Promise<string | null> {
-  const id = SPEX_BY_ID.exec(pathname)?.[1];
+  const spexId = SPEX_BY_ID.exec(pathname)?.[1];
+  const numberId = spexId ? undefined : NUMBER_BY_ID.exec(pathname)?.[1];
 
-  if (!id || !endpoint) {
+  if ((!spexId && !numberId) || !endpoint) {
     return null;
   }
   try {
     const response = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: "query SpexSlug($id: ID!) { spex(id: $id) { slug } }", variables: { id } }),
+      body: JSON.stringify(
+        spexId
+          ? { query: "query SpexSlug($id: ID!) { spex(id: $id) { slug } }", variables: { id: spexId } }
+          : {
+              query: "query NumberSpexSlug($id: ID!) { number(id: $id) { id spex { slug } } }",
+              variables: { id: numberId },
+            }
+      ),
       signal: AbortSignal.timeout(3000),
     });
-    const slug = ((await response.json()) as { data?: { spex?: { slug?: string } | null } }).data?.spex?.slug;
+    const data = (
+      (await response.json()) as {
+        data?: { spex?: { slug?: string } | null; number?: { id?: string; spex?: { slug?: string } | null } | null };
+      }
+    ).data;
+    // A merged number answers with the one it was merged into
+    const slug = spexId ? data?.spex?.slug : data?.number?.spex?.slug;
+    const anchor =
+      numberId && typeof data?.number?.id === "string" && new RegExp(`^${UUID}$`, "i").test(data.number.id)
+        ? `#number-${data.number.id}`
+        : "";
 
-    return typeof slug === "string" && /^[a-z0-9-]+$/.test(slug) ? `/spex/${slug}` : null;
+    return typeof slug === "string" && /^[a-z0-9-]+$/.test(slug) ? `/spex/${slug}${anchor}` : null;
   } catch {
     return null;
   }

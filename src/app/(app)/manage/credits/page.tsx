@@ -3,15 +3,24 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { withPolicyPage } from "@/utils/route.server";
 import { Policies } from "@/utils/policy.server";
-import { getUnresolvedCredits } from "@/lib/wiki/edit.server";
+import { getUnresolvedCreditFilters, getUnresolvedCredits } from "@/lib/wiki/edit.server";
 import { privateMetadata } from "@/lib/wiki/metadata.server";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 import { UnresolvedCredits } from "@/components/wiki/manage/unresolved-credits.client";
+import { UnresolvedCreditFilters } from "@/components/wiki/manage/unresolved-credit-filters.client";
 import { pageOf, pageSizeOf } from "@bloomper/fgv-web-ui/shell/pagination";
 
 const DEFAULT_PAGE_SIZE = 50;
 
-type Props = { searchParams: Promise<{ page?: string | string[]; size?: string | string[] }> };
+const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+type Param = string | string[] | undefined;
+type Props = {
+  searchParams: Promise<{ page?: Param; size?: Param; q?: Param; kind?: Param; category?: Param }>;
+};
+
+/** The ids a filter in the address names, once each; others are left out. */
+const ids = (param: Param) => [...new Set([param ?? []].flat().filter((value) => ID.test(value)))].slice(0, 50);
 
 export async function generateMetadata(): Promise<Metadata> {
   return privateMetadata((await getTranslations("UnresolvedCredits"))("title"));
@@ -25,16 +34,28 @@ export default async function UnresolvedCreditsPage({ searchParams }: Props) {
     const search = await searchParams;
     const page = pageOf(search.page);
     const pageSize = pageSizeOf(search.size, DEFAULT_PAGE_SIZE);
-    const [t, data] = await Promise.all([
+    const q = (typeof search.q === "string" ? search.q : "").trim().slice(0, 100);
+    const kindIds = ids(search.kind);
+    const categoryIds = ids(search.category);
+    const filtered = Boolean(q || kindIds.length || categoryIds.length);
+    const [t, data, filters] = await Promise.all([
       getTranslations("UnresolvedCredits"),
-      getUnresolvedCredits(pageSize, (page - 1) * pageSize),
+      getUnresolvedCredits(pageSize, (page - 1) * pageSize, { q, kindIds, categoryIds }),
+      getUnresolvedCreditFilters(),
     ]);
     const total = data?.total ?? 0;
     const pages = Math.max(1, Math.ceil(total / pageSize));
 
     // Resolving the last credits of the last page, or an old link, leaves a page past the end: show the last one
     if (data && page > pages) {
-      redirect(`/manage/credits?${new URLSearchParams({ page: String(pages), size: String(pageSize) })}`);
+      const params = new URLSearchParams({ page: String(pages), size: String(pageSize) });
+
+      if (q) {
+        params.set("q", q);
+      }
+      kindIds.forEach((id) => params.append("kind", id));
+      categoryIds.forEach((id) => params.append("category", id));
+      redirect(`/manage/credits?${params}`);
     }
     return (
       <Page
@@ -43,12 +64,20 @@ export default async function UnresolvedCreditsPage({ searchParams }: Props) {
       >
         <PageHeader
           title={t("title")}
-          description={t("description", { count: total })}
+          description={filtered ? t("descriptionFiltered", { count: total }) : t("description", { count: total })}
+        />
+        <UnresolvedCreditFilters
+          q={q}
+          kindIds={kindIds}
+          categoryIds={categoryIds}
+          kinds={filters?.kinds ?? []}
+          categories={filters?.spexCategories ?? []}
         />
         <UnresolvedCredits
           data={data ?? { total: 0, credits: [] }}
           page={page}
           pageSize={pageSize}
+          filtered={filtered}
         />
       </Page>
     );
