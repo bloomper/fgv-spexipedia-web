@@ -267,10 +267,13 @@ describe("The unresolved credits", () => {
           total: 5,
           credits: [credit("n1", "s1", "Kalle K", 2), credit("n2", "s1", "Lisa L"), credit("n3", "s2", "Olle O")],
         }}
+        page={1}
+        pageSize={100}
       />
     );
 
-    expect(screen.getByText('showing:{"shown":3,"total":5}')).toBeInTheDocument();
+    expect(screen.queryByText(/^showing/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "pages" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Spex s1 (1984)" })).toHaveAttribute(
       "href",
       "/manage/spex/s1#edit-numbers"
@@ -281,8 +284,44 @@ describe("The unresolved credits", () => {
     await waitFor(() => expect(actions.resolveCreditAction).toHaveBeenCalledWith("n1", "ck1", 2, { name: "Kalle K" }));
   });
 
+  it("are shown a page at a time, with links to the pages before and after", () => {
+    show(
+      <UnresolvedCredits
+        data={{ total: 7, credits: [credit("n4", "s1", "Kalle K"), credit("n5", "s1", "Lisa L")] }}
+        page={2}
+        pageSize={3}
+      />
+    );
+
+    expect(screen.getByText('showing:{"from":4,"to":5,"total":7}')).toBeInTheDocument();
+    const pager = screen.getByRole("navigation", { name: "pages" });
+    expect(within(pager).getByText('page:{"page":2,"pages":3}')).toBeInTheDocument();
+    expect(within(pager).getByRole("link", { name: /previous/ })).toHaveAttribute("href", "/manage/credits");
+    expect(within(pager).getByRole("link", { name: /next/ })).toHaveAttribute("href", "/manage/credits?page=3");
+  });
+
+  it("offer no page after the last", () => {
+    show(
+      <UnresolvedCredits
+        data={{ total: 7, credits: [credit("n7", "s1", "Kalle K")] }}
+        page={3}
+        pageSize={3}
+      />
+    );
+
+    const pager = screen.getByRole("navigation", { name: "pages" });
+    expect(within(pager).getByRole("link", { name: /previous/ })).toHaveAttribute("href", "/manage/credits?page=2");
+    expect(within(pager).queryByRole("link", { name: /next/ })).not.toBeInTheDocument();
+  });
+
   it("say when every credit is resolved", () => {
-    show(<UnresolvedCredits data={{ total: 0, credits: [] }} />);
+    show(
+      <UnresolvedCredits
+        data={{ total: 0, credits: [] }}
+        page={1}
+        pageSize={100}
+      />
+    );
 
     expect(screen.getByText("empty")).toBeInTheDocument();
   });

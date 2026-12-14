@@ -8,23 +8,43 @@ import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 import { resolveCreditAction } from "@/app/(app)/manage/actions.server";
 import type { UnresolvedCreditsData } from "@/lib/wiki/edit.server";
 import { groupBy } from "@/utils/wiki";
+import { creditsPageHref } from "@/utils/credits-pages";
 
 /**
- * Credits that an import brought as names nobody has resolved (spec 5.3), by spex: an editor picks the spexare each
- * means, or marks it as someone outside FGV. Until then the name is shown to editors only.
+ * Credits that an import brought as names nobody has resolved (spec 5.3), by spex, a page at a time: an editor picks
+ * the spexare each means, or marks it as someone outside FGV. Until then the name is shown to editors only. A resolved
+ * credit leaves the list, so the ones after it move up a place.
  */
-export function UnresolvedCredits({ data }: { data: UnresolvedCreditsData }) {
+export function UnresolvedCredits({
+  data,
+  page,
+  pageSize,
+}: {
+  data: UnresolvedCreditsData;
+  /** The page shown, counted from 1. */
+  page: number;
+  pageSize: number;
+}) {
   const t = useTranslations("UnresolvedCredits");
   const { save, pending } = useSave();
+  const pages = Math.max(1, Math.ceil(data.total / pageSize));
 
   if (data.credits.length === 0) {
     return <DataEmpty title={t("empty")} />;
   }
+  const from = (page - 1) * pageSize + 1;
+  const pager = pages > 1 && (
+    <CreditsPager
+      page={page}
+      pages={pages}
+    />
+  );
+
   return (
     <div className="space-y-6">
-      {data.total > data.credits.length && (
+      {pages > 1 && (
         <p className="text-muted-foreground text-sm">
-          {t("showing", { shown: data.credits.length, total: data.total })}
+          {t("showing", { from, to: from + data.credits.length - 1, total: data.total })}
         </p>
       )}
       {groupBy(data.credits, (credit) => credit.number.spex.id).map(([spexId, credits]) => (
@@ -72,6 +92,43 @@ export function UnresolvedCredits({ data }: { data: UnresolvedCreditsData }) {
           </ul>
         </section>
       ))}
+      {pager}
     </div>
+  );
+}
+
+function CreditsPager({ page, pages }: { page: number; pages: number }) {
+  const t = useTranslations("UnresolvedCredits");
+  const link = "text-link hover:text-link/80";
+
+  return (
+    <nav
+      aria-label={t("pages")}
+      className="flex items-center justify-between gap-4 text-sm"
+    >
+      {page > 1 ? (
+        <Link
+          href={creditsPageHref(page - 1)}
+          rel="prev"
+          className={link}
+        >
+          ← {t("previous")}
+        </Link>
+      ) : (
+        <span />
+      )}
+      <span className="text-muted-foreground">{t("page", { page, pages })}</span>
+      {page < pages ? (
+        <Link
+          href={creditsPageHref(page + 1)}
+          rel="next"
+          className={link}
+        >
+          {t("next")} →
+        </Link>
+      ) : (
+        <span />
+      )}
+    </nav>
   );
 }
