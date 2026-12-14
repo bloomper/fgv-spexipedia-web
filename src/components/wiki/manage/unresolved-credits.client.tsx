@@ -8,7 +8,7 @@ import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 import { resolveCreditAction } from "@/app/(app)/manage/actions.server";
 import type { UnresolvedCreditsData } from "@/lib/wiki/edit.server";
 import { groupBy } from "@/utils/wiki";
-import { creditsPageHref } from "@/utils/credits-pages";
+import { ServerPagination } from "@bloomper/fgv-web-ui/shell/server-pagination";
 
 /**
  * Credits that an import brought as names nobody has resolved (spec 5.3), by spex, a page at a time: an editor picks
@@ -32,21 +32,8 @@ export function UnresolvedCredits({
   if (data.credits.length === 0) {
     return <DataEmpty title={t("empty")} />;
   }
-  const from = (page - 1) * pageSize + 1;
-  const pager = pages > 1 && (
-    <CreditsPager
-      page={page}
-      pages={pages}
-    />
-  );
-
   return (
     <div className="space-y-6">
-      {pages > 1 && (
-        <p className="text-muted-foreground text-sm">
-          {t("showing", { from, to: from + data.credits.length - 1, total: data.total })}
-        </p>
-      )}
       {groupBy(data.credits, (credit) => credit.number.spex.id).map(([spexId, credits]) => (
         <section
           key={spexId}
@@ -92,43 +79,12 @@ export function UnresolvedCredits({
           </ul>
         </section>
       ))}
-      {pager}
+      <ServerPagination
+        page={page}
+        pageSize={pageSize}
+        pages={pages}
+      />
     </div>
   );
 }
 
-function CreditsPager({ page, pages }: { page: number; pages: number }) {
-  const t = useTranslations("UnresolvedCredits");
-  const link = "text-link hover:text-link/80";
-
-  return (
-    <nav
-      aria-label={t("pages")}
-      className="flex items-center justify-between gap-4 text-sm"
-    >
-      {page > 1 ? (
-        <Link
-          href={creditsPageHref(page - 1)}
-          rel="prev"
-          className={link}
-        >
-          ← {t("previous")}
-        </Link>
-      ) : (
-        <span />
-      )}
-      <span className="text-muted-foreground">{t("page", { page, pages })}</span>
-      {page < pages ? (
-        <Link
-          href={creditsPageHref(page + 1)}
-          rel="next"
-          className={link}
-        >
-          {t("next")} →
-        </Link>
-      ) : (
-        <span />
-      )}
-    </nav>
-  );
-}

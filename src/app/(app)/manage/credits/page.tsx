@@ -7,9 +7,11 @@ import { getUnresolvedCredits } from "@/lib/wiki/edit.server";
 import { privateMetadata } from "@/lib/wiki/metadata.server";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 import { UnresolvedCredits } from "@/components/wiki/manage/unresolved-credits.client";
-import { creditsPageHref, CREDITS_PAGE_SIZE, creditsPageOf } from "@/utils/credits-pages";
+import { pageOf, pageSizeOf } from "@bloomper/fgv-web-ui/shell/pagination";
 
-type Props = { searchParams: Promise<{ page?: string | string[] }> };
+const DEFAULT_PAGE_SIZE = 50;
+
+type Props = { searchParams: Promise<{ page?: string | string[]; size?: string | string[] }> };
 
 export async function generateMetadata(): Promise<Metadata> {
   return privateMetadata((await getTranslations("UnresolvedCredits"))("title"));
@@ -20,17 +22,19 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function UnresolvedCreditsPage({ searchParams }: Props) {
   return withPolicyPage(Policies.editor.requireEditor, async () => {
-    const page = creditsPageOf((await searchParams).page);
+    const search = await searchParams;
+    const page = pageOf(search.page);
+    const pageSize = pageSizeOf(search.size, DEFAULT_PAGE_SIZE);
     const [t, data] = await Promise.all([
       getTranslations("UnresolvedCredits"),
-      getUnresolvedCredits(CREDITS_PAGE_SIZE, (page - 1) * CREDITS_PAGE_SIZE),
+      getUnresolvedCredits(pageSize, (page - 1) * pageSize),
     ]);
     const total = data?.total ?? 0;
-    const pages = Math.max(1, Math.ceil(total / CREDITS_PAGE_SIZE));
+    const pages = Math.max(1, Math.ceil(total / pageSize));
 
     // Resolving the last credits of the last page, or an old link, leaves a page past the end: show the last one
     if (data && page > pages) {
-      redirect(creditsPageHref(pages));
+      redirect(`/manage/credits?${new URLSearchParams({ page: String(pages), size: String(pageSize) })}`);
     }
     return (
       <Page
@@ -44,7 +48,7 @@ export default async function UnresolvedCreditsPage({ searchParams }: Props) {
         <UnresolvedCredits
           data={data ?? { total: 0, credits: [] }}
           page={page}
-          pageSize={CREDITS_PAGE_SIZE}
+          pageSize={pageSize}
         />
       </Page>
     );

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { toast } from "@/test/manage-mocks";
+import { router, toast } from "@/test/manage-mocks";
 
 const actions = vi.hoisted(() => ({}) as Record<string, ReturnType<typeof vi.fn>>);
 
@@ -272,8 +272,7 @@ describe("The unresolved credits", () => {
       />
     );
 
-    expect(screen.queryByText(/^showing/)).not.toBeInTheDocument();
-    expect(screen.queryByRole("navigation", { name: "pages" })).not.toBeInTheDocument();
+    expect(screen.getByText('pageOf:{"page":1,"pages":1}')).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Spex s1 (1984)" })).toHaveAttribute(
       "href",
       "/manage/spex/s1#edit-numbers"
@@ -284,7 +283,7 @@ describe("The unresolved credits", () => {
     await waitFor(() => expect(actions.resolveCreditAction).toHaveBeenCalledWith("n1", "ck1", 2, { name: "Kalle K" }));
   });
 
-  it("are shown a page at a time, with links to the pages before and after", () => {
+  it("are shown a page at a time, with FGV's pagination under them", async () => {
     show(
       <UnresolvedCredits
         data={{ total: 7, credits: [credit("n4", "s1", "Kalle K"), credit("n5", "s1", "Lisa L")] }}
@@ -293,25 +292,9 @@ describe("The unresolved credits", () => {
       />
     );
 
-    expect(screen.getByText('showing:{"from":4,"to":5,"total":7}')).toBeInTheDocument();
-    const pager = screen.getByRole("navigation", { name: "pages" });
-    expect(within(pager).getByText('page:{"page":2,"pages":3}')).toBeInTheDocument();
-    expect(within(pager).getByRole("link", { name: /previous/ })).toHaveAttribute("href", "/manage/credits");
-    expect(within(pager).getByRole("link", { name: /next/ })).toHaveAttribute("href", "/manage/credits?page=3");
-  });
-
-  it("offer no page after the last", () => {
-    show(
-      <UnresolvedCredits
-        data={{ total: 7, credits: [credit("n7", "s1", "Kalle K")] }}
-        page={3}
-        pageSize={3}
-      />
-    );
-
-    const pager = screen.getByRole("navigation", { name: "pages" });
-    expect(within(pager).getByRole("link", { name: /previous/ })).toHaveAttribute("href", "/manage/credits?page=2");
-    expect(within(pager).queryByRole("link", { name: /next/ })).not.toBeInTheDocument();
+    expect(screen.getByText('pageOf:{"page":2,"pages":3}')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "nextPage" }));
+    expect(router.push).toHaveBeenCalledWith("/admin/kinds?page=3");
   });
 
   it("say when every credit is resolved", () => {
