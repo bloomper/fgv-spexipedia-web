@@ -956,7 +956,6 @@
     "title": "Unresolved credits",
     "description": "{count, plural, =0 {No imported names are waiting.} one {# imported name is waiting for someone to say who it is.} other {# imported names are waiting for someone to say who they are.}} Only editors see them until they are resolved.",
     "empty": "Every credit is resolved.",
-    "showing": "Showing {shown} of {total}; resolve these to see more.",
     "resolved": "Resolved"
   },
   "Packages": {

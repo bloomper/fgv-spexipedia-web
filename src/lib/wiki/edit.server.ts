@@ -305,8 +305,8 @@ const CreditResolve = graphql(
   `mutation CreditResolve($numberId: ID!, $kindId: ID!, $position: Int!, $credit: CreditInput!) { creditResolve(numberId: $numberId, kindId: $kindId, position: $position, credit: $credit) { id } }`
 );
 const UnresolvedCreditsQuery = graphql(`
-  query UnresolvedCredits($limit: Int!) {
-    unresolvedCredits(limit: $limit) {
+  query UnresolvedCredits($limit: Int!, $offset: Int!) {
+    unresolvedCredits(limit: $limit, offset: $offset) {
       total
       credits { position name kind { id name } number { id title act spex { id slug title year } } }
     }
@@ -364,8 +364,8 @@ export const numberUpdate = (id: string, input: NumberInput) => runMutation(Numb
 export const numberDelete = (id: string) => runMutation(NumberDelete, { id });
 export const creditResolve = (numberId: string, kindId: string, position: number, credit: CreditInput) =>
   runMutation(CreditResolve, { numberId, kindId, position, credit });
-export const getUnresolvedCredits = async (limit = 200) =>
-  (await runQuery(UnresolvedCreditsQuery, { limit }))?.unresolvedCredits;
+export const getUnresolvedCredits = async (limit: number, offset = 0) =>
+  (await runQuery(UnresolvedCreditsQuery, { limit, offset }))?.unresolvedCredits;
 export const numbersPaste = (spexId: string, text: string) => runMutation(NumbersPaste, { spexId, text });
 export const numbersReorder = (spexId: string, items: OrderInput[]) => runMutation(NumbersReorder, { spexId, items });
 export const revivalSetChanges = (revivalId: string, kind: RevivalChangeKind, changes: RevivalChangeInput[]) =>

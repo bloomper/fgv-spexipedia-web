@@ -8,25 +8,32 @@ import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 import { resolveCreditAction } from "@/app/(app)/manage/actions.server";
 import type { UnresolvedCreditsData } from "@/lib/wiki/edit.server";
 import { groupBy } from "@/utils/wiki";
+import { ServerPagination } from "@bloomper/fgv-web-ui/shell/server-pagination";
 
 /**
- * Credits that an import brought as names nobody has resolved (spec 5.3), by spex: an editor picks the spexare each
- * means, or marks it as someone outside FGV. Until then the name is shown to editors only.
+ * Credits that an import brought as names nobody has resolved (spec 5.3), by spex, a page at a time: an editor picks
+ * the spexare each means, or marks it as someone outside FGV. Until then the name is shown to editors only. A resolved
+ * credit leaves the list, so the ones after it move up a place.
  */
-export function UnresolvedCredits({ data }: { data: UnresolvedCreditsData }) {
+export function UnresolvedCredits({
+  data,
+  page,
+  pageSize,
+}: {
+  data: UnresolvedCreditsData;
+  /** The page shown, counted from 1. */
+  page: number;
+  pageSize: number;
+}) {
   const t = useTranslations("UnresolvedCredits");
   const { save, pending } = useSave();
+  const pages = Math.max(1, Math.ceil(data.total / pageSize));
 
   if (data.credits.length === 0) {
     return <DataEmpty title={t("empty")} />;
   }
   return (
     <div className="space-y-6">
-      {data.total > data.credits.length && (
-        <p className="text-muted-foreground text-sm">
-          {t("showing", { shown: data.credits.length, total: data.total })}
-        </p>
-      )}
       {groupBy(data.credits, (credit) => credit.number.spex.id).map(([spexId, credits]) => (
         <section
           key={spexId}
@@ -72,6 +79,12 @@ export function UnresolvedCredits({ data }: { data: UnresolvedCreditsData }) {
           </ul>
         </section>
       ))}
+      <ServerPagination
+        page={page}
+        pageSize={pageSize}
+        pages={pages}
+      />
     </div>
   );
 }
+

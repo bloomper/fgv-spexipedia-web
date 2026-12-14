@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { toast } from "@/test/manage-mocks";
+import { router, toast } from "@/test/manage-mocks";
 
 const actions = vi.hoisted(() => ({}) as Record<string, ReturnType<typeof vi.fn>>);
 
@@ -267,10 +267,12 @@ describe("The unresolved credits", () => {
           total: 5,
           credits: [credit("n1", "s1", "Kalle K", 2), credit("n2", "s1", "Lisa L"), credit("n3", "s2", "Olle O")],
         }}
+        page={1}
+        pageSize={100}
       />
     );
 
-    expect(screen.getByText('showing:{"shown":3,"total":5}')).toBeInTheDocument();
+    expect(screen.getByText('pageOf:{"page":1,"pages":1}')).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Spex s1 (1984)" })).toHaveAttribute(
       "href",
       "/manage/spex/s1#edit-numbers"
@@ -281,8 +283,28 @@ describe("The unresolved credits", () => {
     await waitFor(() => expect(actions.resolveCreditAction).toHaveBeenCalledWith("n1", "ck1", 2, { name: "Kalle K" }));
   });
 
+  it("are shown a page at a time, with FGV's pagination under them", async () => {
+    show(
+      <UnresolvedCredits
+        data={{ total: 7, credits: [credit("n4", "s1", "Kalle K"), credit("n5", "s1", "Lisa L")] }}
+        page={2}
+        pageSize={3}
+      />
+    );
+
+    expect(screen.getByText('pageOf:{"page":2,"pages":3}')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "nextPage" }));
+    expect(router.push).toHaveBeenCalledWith("/admin/kinds?page=3");
+  });
+
   it("say when every credit is resolved", () => {
-    show(<UnresolvedCredits data={{ total: 0, credits: [] }} />);
+    show(
+      <UnresolvedCredits
+        data={{ total: 0, credits: [] }}
+        page={1}
+        pageSize={100}
+      />
+    );
 
     expect(screen.getByText("empty")).toBeInTheDocument();
   });
