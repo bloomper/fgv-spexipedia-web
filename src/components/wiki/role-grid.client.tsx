@@ -12,6 +12,7 @@ import { CompareSlider } from "@/components/wiki/compare-slider.client";
 import { WikiImage, type WikiImageData } from "@/components/wiki/wiki-image";
 import type { PhotoData } from "@/components/wiki/photo-set.client";
 import { cn } from "@/utils/utils";
+import { chipVariants } from "@bloomper/fgv-web-ui/shell/chips";
 
 /** The photos of the actors, as a view beside the image kinds. */
 export const PHOTOS_VIEW = "photos";
@@ -90,12 +91,7 @@ export function RoleGrid({ views, cards }: { views: RoleView[]; cards: RoleCardD
               type="button"
               aria-pressed={active === view.key}
               onClick={() => pick(view.key)}
-              className={cn(
-                "rounded-full border px-3 py-1 text-sm transition-colors",
-                active === view.key
-                  ? "border-primary text-foreground"
-                  : "border-border text-muted-foreground hover:text-foreground"
-              )}
+              className={chipVariants({ active: active === view.key })}
             >
               {view.label}
             </button>
@@ -108,10 +104,7 @@ export function RoleGrid({ views, cards }: { views: RoleView[]; cards: RoleCardD
             type="button"
             aria-pressed={comparing}
             onClick={() => setComparing(!comparing)}
-            className={cn(
-              "rounded-full border px-3 py-1 text-sm transition-colors",
-              comparing ? "border-primary text-foreground" : "border-border text-muted-foreground hover:text-foreground"
-            )}
+            className={chipVariants({ active: comparing })}
           >
             {t("compare")}
           </button>
@@ -124,12 +117,7 @@ export function RoleGrid({ views, cards }: { views: RoleView[]; cards: RoleCardD
                   type="button"
                   aria-pressed={against === view.key}
                   onClick={() => setAgainst(view.key)}
-                  className={cn(
-                    "rounded-full border px-3 py-1 text-sm transition-colors",
-                    against === view.key
-                      ? "border-primary text-foreground"
-                      : "border-border text-muted-foreground hover:text-foreground"
-                  )}
+                  className={chipVariants({ active: against === view.key })}
                 >
                   ↔ {view.label}
                 </button>

@@ -19,10 +19,7 @@ export default async function NewPackagePage() {
     const t = await getTranslations("Packages");
 
     return (
-      <Page
-        variant="content"
-        className="mx-auto w-full max-w-7xl"
-      >
+      <Page variant="content">
         <PageHeader
           title={t("new")}
           description={t("newDescription")}

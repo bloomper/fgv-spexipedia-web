@@ -34,6 +34,7 @@ import type { EditKind, SpexEditData } from "@/lib/wiki/edit.server";
 import { useServerState } from "@/hooks/use-server-state.client";
 import { categoryYears, revivalYears } from "@/utils/spex-years";
 import type { BaseData } from "@/lib/wiki/edit.server";
+import { chipVariants } from "@bloomper/fgv-web-ui/shell/chips";
 
 /**
  * The productions of a spex: the original and its revivals, one editing page each. A revival keeps only what it changes
@@ -49,13 +50,7 @@ export function SpexProductions({ spex, editor, admin }: { spex: SpexEditData; e
   const revivals = spex.parent?.revivals ?? spex.revivals;
   const current = revivals.find((revival) => revival.id === spex.id);
   const pill = (active: boolean, retired = false) =>
-    cn(
-      "rounded-full border px-3 py-1 text-sm",
-      active
-        ? "border-primary bg-primary/10 font-medium text-link"
-        : "border-border hover:border-primary hover:text-link",
-      retired && "text-muted-foreground line-through"
-    );
+    cn(chipVariants({ active }), retired && "line-through", retired && !active && "text-muted-foreground");
 
   return (
     <div className="border-border bg-card space-y-3 rounded-lg border p-3">
@@ -554,7 +549,10 @@ export function PerformancesEditor({ spex }: { spex: SpexEditData }) {
         void save(() =>
           setPerformancesAction(spex.id, {
             performances: wholeNumber(values.performances),
-            venues: values.venues.split("\n").map((venue) => venue.trim()).filter(Boolean),
+            venues: values.venues
+              .split("\n")
+              .map((venue) => venue.trim())
+              .filter(Boolean),
             tours: values.tours
               .filter((tour) => tour.place.trim())
               .map((tour) => ({

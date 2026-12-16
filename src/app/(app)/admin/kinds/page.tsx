@@ -5,7 +5,7 @@ import { privateMetadata } from "@/lib/wiki/metadata.server";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
-import { LinkTabs } from "@/components/link-tabs";
+import { LinkTabs } from "@bloomper/fgv-web-ui/shell/link-tabs";
 import { KindsEditor } from "@/components/wiki/manage/kinds-editor.client";
 import { isKindTab, KIND_TYPES, kindTabs } from "@/utils/kinds";
 
@@ -55,7 +55,7 @@ export default async function KindsPage({ searchParams }: Props) {
           }))}
         />
         <p className="text-muted-foreground max-w-3xl text-sm">{t(`typeHelp.${type}`)}</p>
-        <div className="max-w-4xl space-y-8">
+        <div className="space-y-8">
           {groups.map(({ use, kinds }) => (
             <section
               key={use ?? "all"}

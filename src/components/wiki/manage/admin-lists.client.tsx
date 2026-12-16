@@ -31,7 +31,7 @@ export function RedirectsEditor({ redirects }: { redirects: Redirect[] }) {
   );
 
   return (
-    <div className="max-w-4xl space-y-3">
+    <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
         <Input
           className="max-w-xs"
@@ -188,7 +188,7 @@ export function ConsumersEditor({ consumers }: { consumers: Consumer[] }) {
   const [editing, setEditing] = useState<string | null>(null);
 
   return (
-    <div className="max-w-5xl space-y-3">
+    <div className="space-y-3">
       <Button
         type="button"
         variant="outline"

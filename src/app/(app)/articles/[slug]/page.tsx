@@ -62,7 +62,7 @@ export default async function ArticlePage({ params }: Props) {
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-1 gap-10 p-4 md:p-8">
+    <div className="flex w-full flex-1 gap-10 p-4 md:p-8">
       <article className="min-w-0 flex-1 space-y-6">
         <header className="space-y-3">
           {article.ancestors.length > 0 && (
@@ -82,7 +82,8 @@ export default async function ArticlePage({ params }: Props) {
               </Link>
             ))}
           </div>
-          <h1 className="wiki-heading text-3xl font-semibold md:text-4xl"><ArticleTitle title={article.title} />
+          <h1 className="wiki-heading text-3xl font-semibold md:text-4xl">
+            <ArticleTitle title={article.title} />
           </h1>
           <div className="flex flex-wrap items-center gap-2">
             {article.visibility === "MEMBERS" && (

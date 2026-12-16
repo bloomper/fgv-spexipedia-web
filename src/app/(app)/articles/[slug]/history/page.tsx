@@ -41,10 +41,7 @@ export default async function ArticleHistoryPage({ params, searchParams }: Props
     const previous = chosen?.previousId ? await getRevision(chosen.previousId) : null;
 
     return (
-      <Page
-        variant="content"
-        className="mx-auto w-full max-w-7xl"
-      >
+      <Page variant="content">
         <PageHeader
           title={t("historyOf", { title: article.title })}
           actions={

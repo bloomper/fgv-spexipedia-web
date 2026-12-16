@@ -37,10 +37,7 @@ export default async function CategoryPage({ params }: Props) {
     notFound();
   }
   return (
-    <Page
-      variant="content"
-      className="mx-auto w-full max-w-7xl"
-    >
+    <Page variant="content">
       <header className="flex flex-wrap items-center gap-6">
         {category.logo && (
           <WikiImage

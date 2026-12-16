@@ -38,7 +38,7 @@ export default async function SectionsPage() {
           .
         </p>
         <section
-          className="max-w-4xl space-y-3"
+          className="space-y-3"
           aria-label={t("title")}
         >
           <KindsEditor

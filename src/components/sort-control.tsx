@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowDownWideNarrow, ArrowUpNarrowWide } from "lucide-react";
-import { LinkSegments } from "@/components/link-tabs";
+import { LinkSegments } from "@bloomper/fgv-web-ui/shell/link-tabs";
 import { type SortChoice, sortHref } from "@/utils/sorting";
 
 type Params = Record<string, string | string[] | undefined>;

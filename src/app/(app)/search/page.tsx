@@ -31,10 +31,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   ]);
 
   return (
-    <Page
-      variant="content"
-      className="mx-auto w-full max-w-7xl"
-    >
+    <Page variant="content">
       <PageHeader title={t("title")} />
       <form
         role="search"
@@ -53,7 +50,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         </Button>
       </form>
       {q.length >= 2 && hits.length === 0 && (
-        <div className="space-y-2">
+        <div className="flex flex-1 flex-col gap-2">
           <DataEmpty
             title={t("noHits", { q })}
             description={null}

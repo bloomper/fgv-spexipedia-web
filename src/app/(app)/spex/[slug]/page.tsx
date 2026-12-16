@@ -447,7 +447,7 @@ export default async function SpexPage({ params }: Props) {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl gap-10 p-4 md:p-8">
+    <div className="flex w-full gap-10 p-4 md:p-8">
       {spex.published && (
         <script
           type="application/ld+json"
@@ -884,7 +884,9 @@ function Holders({
             key={`${holder.spex.id}-${holder.task.id}`}
             className="contents"
           >
-            <dt className={cn("text-muted-foreground", (many || !named) && "col-span-2", !named && !label && "sr-only")}>
+            <dt
+              className={cn("text-muted-foreground", (many || !named) && "col-span-2", !named && !label && "sr-only")}
+            >
               {named ? holder.task.name : <span className="sr-only">{holder.task.name}</span>}
               {label && (named ? ` (${production(holder.spex)})` : production(holder.spex))}
             </dt>
