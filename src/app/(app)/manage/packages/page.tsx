@@ -26,10 +26,7 @@ export default async function PackagesPage() {
     const [t, packages] = await Promise.all([getTranslations("Packages"), getSpexPackages()]);
 
     return (
-      <Page
-        variant="content"
-        className="mx-auto w-full max-w-7xl"
-      >
+      <Page variant="content">
         <RefreshWhileRunning running={packages.some((pkg) => pkg.state === "PREVIEWING" || pkg.state === "APPLYING")} />
         <PageHeader
           title={t("title")}

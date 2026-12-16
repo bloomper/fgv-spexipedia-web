@@ -9,8 +9,9 @@ import { publicMetadata } from "@/lib/wiki/metadata.server";
 import { groupBy } from "@/utils/wiki";
 import { SortControl } from "@/components/sort-control";
 import { parseSort, type SortChoice, sortItems } from "@/utils/sorting";
-import { LinkSegments } from "@/components/link-tabs";
+import { LinkSegments } from "@bloomper/fgv-web-ui/shell/link-tabs";
 import { parseShown, SHOWN, shownHref } from "@/utils/spex-filter";
+import { chipVariants } from "@bloomper/fgv-web-ui/shell/chips";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -59,10 +60,7 @@ export default async function BrowsePage({ searchParams }: Props) {
   const decades = sort.field === "year" ? groupBy(spex, (s) => `${s.year.slice(0, 3)}0`) : [];
 
   return (
-    <Page
-      variant="content"
-      className="mx-auto w-full max-w-7xl"
-    >
+    <Page variant="content">
       <PageHeader title={t("title")} />
       <div className="space-y-3">
         {(data?.spexCategories ?? []).length > 0 && (
@@ -74,7 +72,7 @@ export default async function BrowsePage({ searchParams }: Props) {
               <Link
                 key={category.id}
                 href={`/categories/${category.id}`}
-                className="bg-secondary hover:text-link rounded-full px-3 py-1 text-sm"
+                className={chipVariants()}
               >
                 {category.name}
               </Link>
@@ -90,7 +88,7 @@ export default async function BrowsePage({ searchParams }: Props) {
               <a
                 key={decade}
                 href={`#decade-${decade}`}
-                className="border-border hover:border-primary hover:text-link rounded-full border px-3 py-1 text-sm"
+                className={chipVariants()}
               >
                 {t("decade", { decade })}
               </a>

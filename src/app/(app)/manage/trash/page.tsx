@@ -20,10 +20,7 @@ export default async function TrashPage() {
     const [t, trash, viewer] = await Promise.all([getTranslations("Trash"), getTrash(), getViewer()]);
 
     return (
-      <Page
-        variant="content"
-        className="mx-auto w-full max-w-7xl"
-      >
+      <Page variant="content">
         <PageHeader
           title={t("title")}
           description={t("description")}

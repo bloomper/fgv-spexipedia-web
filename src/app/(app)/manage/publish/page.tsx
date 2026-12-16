@@ -22,10 +22,7 @@ export default async function BulkPublishPage() {
     const [t, data] = await Promise.all([getTranslations("BulkPublish"), getUnpublished(viewer.editor)]);
 
     return (
-      <Page
-        variant="content"
-        className="mx-auto w-full max-w-7xl"
-      >
+      <Page variant="content">
         <PageHeader
           title={t("title")}
           description={t("description")}

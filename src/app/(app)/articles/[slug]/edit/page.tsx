@@ -32,10 +32,7 @@ export default async function EditArticlePage({ params }: Props) {
       notFound();
     }
     return (
-      <Page
-        variant="content"
-        className="mx-auto w-full max-w-7xl"
-      >
+      <Page variant="content">
         <PageHeader title={t("editTitle", { title: article.title })} />
         <ArticleForm
           id={article.id}

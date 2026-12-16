@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cn } from "@/utils/utils";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { HomeSection } from "@/components/home-section";
@@ -9,6 +10,7 @@ import { formatDay } from "@/utils/format";
 import { SortControl } from "@/components/sort-control";
 import { parseSort, type SortChoice, sortItems } from "@/utils/sorting";
 import { Page } from "@bloomper/fgv-web-ui/shell/page-header";
+import { chipVariants } from "@bloomper/fgv-web-ui/shell/chips";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -62,7 +64,7 @@ export default async function HomePage({ searchParams }: Props) {
   return (
     <Page
       variant="content"
-      className="mx-auto w-full max-w-7xl gap-12"
+      className="gap-12"
     >
       <section className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_15rem]">
         <div className="space-y-4">
@@ -76,7 +78,7 @@ export default async function HomePage({ searchParams }: Props) {
               <Link
                 key={category.id}
                 href={`/categories/${category.id}`}
-                className="border-border bg-card hover:border-primary hover:text-link inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm"
+                className={cn(chipVariants(), "bg-card gap-2 py-1.5")}
               >
                 {category.logo && (
                   <WikiImage

@@ -20,10 +20,7 @@ export default async function WantedArticlesPage() {
     const [t, wanted] = await Promise.all([getTranslations("Articles"), getWantedArticles()]);
 
     return (
-      <Page
-        variant="content"
-        className="mx-auto w-full max-w-7xl"
-      >
+      <Page variant="content">
         <PageHeader
           title={t("wanted")}
           description={t("wantedDescription")}

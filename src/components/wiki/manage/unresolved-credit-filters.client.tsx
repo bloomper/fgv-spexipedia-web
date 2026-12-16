@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Search, X } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
-import { DataFilter } from "@/components/data-filter";
+import { DataFilter } from "@bloomper/fgv-web-ui/shell/data-filter";
 import { useServerState } from "@/hooks/use-server-state.client";
 
 const SEARCH_DELAY = 400;

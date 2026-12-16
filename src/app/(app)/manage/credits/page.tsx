@@ -58,10 +58,7 @@ export default async function UnresolvedCreditsPage({ searchParams }: Props) {
       redirect(`/manage/credits?${params}`);
     }
     return (
-      <Page
-        variant="content"
-        className="mx-auto w-full max-w-7xl"
-      >
+      <Page variant="content">
         <PageHeader
           title={t("title")}
           description={filtered ? t("descriptionFiltered", { count: total }) : t("description", { count: total })}

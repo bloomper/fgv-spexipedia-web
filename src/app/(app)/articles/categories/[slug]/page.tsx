@@ -7,7 +7,7 @@ import { getArticleCategory, getArticles } from "@/lib/wiki/wiki.server";
 import { privateMetadata, publicMetadata } from "@/lib/wiki/metadata.server";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 import { ArticleList } from "@/components/wiki/article-list";
-import { LinkSegments } from "@/components/link-tabs";
+import { LinkSegments } from "@bloomper/fgv-web-ui/shell/link-tabs";
 import { ArticleCategoryDialog } from "@/components/wiki/editor/article-category-dialog.client";
 import { getViewer } from "@/lib/wiki/viewer.server";
 
@@ -46,10 +46,7 @@ export default async function ArticleCategoryPage({ params, searchParams }: Prop
   const categories = data?.articleCategories ?? [];
 
   return (
-    <Page
-      variant="content"
-      className="mx-auto w-full max-w-7xl"
-    >
+    <Page variant="content">
       <PageHeader
         title={category.name}
         description={category.description}

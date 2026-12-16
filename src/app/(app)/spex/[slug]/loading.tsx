@@ -4,7 +4,7 @@ import { RailSkeleton, TextSkeleton } from "@/components/page-skeleton";
 /** A spex page: the poster beside the head, a section, and the rail. */
 export default function Loading() {
   return (
-    <div className="mx-auto flex w-full max-w-7xl gap-10 p-4 md:p-8">
+    <div className="flex w-full gap-10 p-4 md:p-8">
       <div className="min-w-0 flex-1 space-y-10">
         <div className="grid gap-6 md:grid-cols-[minmax(0,16rem)_1fr] md:gap-8">
           <Skeleton className="mx-auto aspect-[3/4] w-48 md:w-full" />

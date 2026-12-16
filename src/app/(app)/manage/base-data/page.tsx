@@ -30,10 +30,7 @@ export default async function BaseDataPage({
     ]);
 
     return (
-      <Page
-        variant="content"
-        className="mx-auto w-full max-w-7xl"
-      >
+      <Page variant="content">
         <PageHeader
           title={t("title")}
           description={t("intro")}

@@ -30,10 +30,7 @@ export default async function NewArticlePage({
     const parent = parentId && ID.test(parentId) ? await getArticle(parentId) : null;
 
     return (
-      <Page
-        variant="content"
-        className="mx-auto w-full max-w-7xl"
-      >
+      <Page variant="content">
         <PageHeader
           title={t("newTitle")}
           description={parent ? t("newChildDescription", { parent: parent.title }) : t("newDescription")}

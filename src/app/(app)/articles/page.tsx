@@ -9,11 +9,12 @@ import { getViewer } from "@/lib/wiki/viewer.server";
 import { publicMetadata } from "@/lib/wiki/metadata.server";
 import { ArticleList } from "@/components/wiki/article-list";
 import { ArticleTree } from "@/components/wiki/article-tree";
-import { LinkSegments } from "@/components/link-tabs";
+import { LinkSegments } from "@bloomper/fgv-web-ui/shell/link-tabs";
 import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
 import { SortControl } from "@/components/sort-control";
 import { ArticleCategoryDialog } from "@/components/wiki/editor/article-category-dialog.client";
 import { parseSort, type SortChoice, sortItems } from "@/utils/sorting";
+import { chipVariants } from "@bloomper/fgv-web-ui/shell/chips";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -67,17 +68,14 @@ export default async function ArticlesPage({ searchParams }: Props) {
     <Link
       key={category.id}
       href={`/articles/categories/${category.slug}`}
-      className="border-border hover:border-primary hover:text-link rounded-full border px-3 py-1 text-sm"
+      className={chipVariants()}
     >
       {category.name} <span className="text-muted-foreground">({category.articleCount})</span>
     </Link>
   );
 
   return (
-    <Page
-      variant="content"
-      className="mx-auto w-full max-w-7xl"
-    >
+    <Page variant="content">
       <PageHeader
         title={t("title")}
         actions={

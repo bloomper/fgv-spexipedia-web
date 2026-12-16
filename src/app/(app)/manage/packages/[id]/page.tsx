@@ -41,10 +41,7 @@ export default async function PackagePage({ params }: Props) {
     const zipComplete = pkg.zipSize == null || pkg.zipReceived >= pkg.zipSize;
 
     return (
-      <Page
-        variant="content"
-        className="mx-auto w-full max-w-7xl"
-      >
+      <Page variant="content">
         <RefreshWhileRunning running={running} />
         <PageHeader
           title={pkg.fileName}
