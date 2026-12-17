@@ -29,12 +29,14 @@ export function SpexCard({ spex, introduction }: { spex: SpexCardData; introduct
       href={`/spex/${spex.slug}`}
       className="group border-border bg-card hover:border-primary/60 flex flex-col overflow-hidden rounded-lg border transition-colors"
     >
-      <div className="bg-muted relative aspect-[3/4]">
+      {/* The poster fills the 3:4 box rather than sizing it: a poster taller than 3:4 would otherwise make its tile's
+          box taller than its neighbours' and push the year and title down */}
+      <div className="bg-muted relative aspect-[3/4] overflow-hidden">
         {spex.poster ? (
           <WikiImage
             image={spex.poster}
             sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw"
-            className="size-full object-cover"
+            className="absolute inset-0 size-full object-cover"
           />
         ) : (
           <div className="flex size-full items-center justify-center">
