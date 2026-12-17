@@ -238,6 +238,10 @@
       "RETENTION": {
         "title": "Retention",
         "description": "Clears who-is-editing marks and applied spex packages that are no longer needed."
+      },
+      "FEED_RESEND": {
+        "title": "Resend base data",
+        "description": "Writes every spex, category, task, character and number to the change feed again, as it is now, so the other applications get fields added after the record last changed. Run it after such a change; it is never scheduled."
       }
     }
   },

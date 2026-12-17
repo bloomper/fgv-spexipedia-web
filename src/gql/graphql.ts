@@ -187,9 +187,12 @@ export type KindUse =
  * A scheduled maintenance job: making missing image variants (IMAGE_VARIANTS), checking the links to the other
  * applications (LINK_CHECK), rebuilding the search index (SEARCH_REBUILD), sending notifications that failed
  * (SYNC_NOTIFY), removing unfinished uploads and old import files (UPLOAD_CLEANUP), and removing who-is-editing marks
- * and applied spex packages that are no longer needed (RETENTION).
+ * and applied spex packages that are no longer needed (RETENTION). FEED_RESEND is not scheduled: it writes every base
+ * data record to the change feed again, as it is now, so the other applications get fields added to the feed after the
+ * record last changed.
  */
 export type MaintenanceJob =
+  | 'FEED_RESEND'
   | 'IMAGE_VARIANTS'
   | 'LINK_CHECK'
   | 'RETENTION'
