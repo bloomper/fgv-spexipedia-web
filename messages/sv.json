@@ -238,6 +238,10 @@
       "RETENTION": {
         "title": "Gallring",
         "description": "Rensar gamla markeringar om vem som redigerar och spexpaket som inte längre behövs."
+      },
+      "FEED_RESEND": {
+        "title": "Skicka om basdata",
+        "description": "Skriver alla spex, kategorier, funktioner, roller och nummer till ändringsflödet igen, som de är nu, så att de andra applikationerna får fält som tillkommit sedan posten senast ändrades. Kör den efter en sådan ändring; den är aldrig schemalagd."
       }
     }
   },
