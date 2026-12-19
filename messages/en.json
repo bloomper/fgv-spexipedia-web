@@ -279,8 +279,6 @@
   },
   "Browse": {
     "title": "Spex",
-    "categories": "Spex categories",
-    "decades": "Decades",
     "decade": "The {decade}s",
     "show": "Show",
     "shown": {
@@ -288,7 +286,16 @@
       "revivals": "Revivals",
       "all": "Both"
     },
-    "metaDescription": "Every Chalmers spex with a page in Spexipedia, year by year and category by category, from the first productions to today."
+    "metaDescription": "Every Chalmers spex with a page in Spexipedia, year by year and category by category, from the first productions to today.",
+    "filters": "Filter spex",
+    "search": "Search title or year",
+    "category": "Spex category",
+    "allCategories": "All categories",
+    "decadeLabel": "Decade",
+    "allDecades": "All decades",
+    "resetFilters": "Clear the filter",
+    "none": "No spex match.",
+    "aboutCategory": "More about {name}"
   },
   "Category": {
     "since": "Since {year}",
@@ -340,6 +347,13 @@
       "overview": {
         "title": "Overview",
         "subtitle": "About the spex"
+      },
+      "about": {
+        "title": "About the spex"
+      },
+      "introduction": {
+        "title": "Introduction",
+        "subtitle": "In the spex' own words"
       }
     },
     "fromWork": "from {work}",
@@ -372,7 +386,8 @@
       "openDocument": "Open in Spexarkivet"
     },
     "metaLead": "{revival, select, true {The revival of} other {The spex}} {title}, {year}.",
-    "metaLeadCategory": "{revival, select, true {The revival of} other {The spex}} {title} by {category}, {year}."
+    "metaLeadCategory": "{revival, select, true {The revival of} other {The spex}} {title} by {category}, {year}.",
+    "solutionText": "Show the solution in words"
   },
   "Photos": {
     "unavailable": "Spexgram cannot be reached right now.",
@@ -577,7 +592,7 @@
     "unpublish": "Unpublish",
     "premiere": "Premiere",
     "introduction": "Introduction",
-    "introductionHelp": "Short, for tiles and previews when the page is shared.",
+    "introductionHelp": "The spex' own introduction, for example from its programme. Shown as a quotation in a section of its own; line breaks are kept.",
     "description": "Description",
     "synopsis": "Synopsis",
     "vestDescription": "The vest",
@@ -650,7 +665,7 @@
     "fromWorkPlaceholder": "e.g. a musical or a film",
     "firstLine": "First line",
     "shortDescription": "Short description",
-    "shortDescriptionHelp": "A sentence or two, for lists and the head of the page.",
+    "shortDescriptionHelp": "A sentence or two: at the top of the page, on the tiles and in previews when the page is shared.",
     "noFactKinds": "There are no kinds of facts yet; an admin adds them.",
     "factsRevivalHelp": "A revival without facts of its own shows its original’s; facts saved here become the revival’s own.",
     "factDateHelp": "A year, a month or a day: 1984, 1984-05 or 1984-05-12.",
@@ -750,7 +765,10 @@
     "sectionNoMaterial": "Nothing you have access to",
     "sectionChoose": "Choose …",
     "sectionAddress": "… or an address from the application",
-    "sectionAddressHelp": "E.g. a video in Spexflix (with ?t= for where it starts), an album in Spexgram or Spexify, or a document in Spexarkivet."
+    "sectionAddressHelp": "E.g. a video in Spexflix (with ?t= for where it starts), an album in Spexgram or Spexify, or a document in Spexarkivet.",
+    "rebusSolutionText": "The rebus's solution in words",
+    "rebusSolutionTextHelp": "Instead of or beside an image of the solution. The reader has to open it.",
+    "saveRebusSolutionText": "Save the solution"
   },
   "BaseData": {
     "title": "Base data",

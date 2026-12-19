@@ -12,6 +12,7 @@ import { SectionBar, SectionRail } from "@/components/wiki/section-rail.client";
 import { HtmlContent } from "@/components/wiki/html-content";
 import { WikiImage } from "@/components/wiki/wiki-image";
 import { ImageGallery } from "@/components/wiki/image-gallery.client";
+import { RebusSolutionText } from "@/components/wiki/rebus-solution-text";
 import { RebusReveal } from "@/components/wiki/rebus-reveal.client";
 import { PHOTOS_VIEW, RoleGrid, type RoleView } from "@/components/wiki/role-grid.client";
 import { PhotoSet } from "@/components/wiki/photo-set.client";
@@ -26,7 +27,7 @@ import { buttonVariants } from "@bloomper/fgv-web-ui/ui/button";
 import { formatDay, formatPartialPeriod } from "@/utils/format";
 import { leadDescription } from "@/utils/meta";
 import { cn } from "@/utils/utils";
-import { creditLabel, groupBy, melodyMessage, personLabel, sceneLabel } from "@/utils/wiki";
+import { creditLabel, groupBy, hasActs, melodyMessage, personLabel, sceneLabel } from "@/utils/wiki";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -45,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const lead = { revival: String(spex.revival), title: spex.title, year: spex.year };
   const description = leadDescription(
     spex.category ? t("metaLeadCategory", { ...lead, category: spex.category.name }) : t("metaLead", lead),
-    spex.page?.introduction || spex.page?.shortDescription
+    spex.page?.shortDescription || spex.page?.introduction
   );
 
   return publicMetadata(title, description, spex.poster?.pageJpegUrl);
@@ -166,9 +167,11 @@ export default async function SpexPage({ params }: Props) {
                       key={act}
                       className="space-y-1.5"
                     >
-                      <h4 className="text-muted-foreground text-xs font-semibold tracking-[0.15em] uppercase">
-                        {t("act", { act })}
-                      </h4>
+                      {hasActs(spex.scenes) && (
+                        <h4 className="text-muted-foreground text-xs font-semibold tracking-[0.15em] uppercase">
+                          {t("act", { act })}
+                        </h4>
+                      )}
                       <ol className="space-y-1 text-sm">
                         {scenes.map((scene) => (
                           <li key={scene.id}>
@@ -198,7 +201,7 @@ export default async function SpexPage({ params }: Props) {
                 key={act}
                 className="space-y-2"
               >
-                <h3 className="wiki-heading text-xl font-semibold">{t("act", { act })}</h3>
+                {hasActs(spex.numbers) && <h3 className="wiki-heading text-xl font-semibold">{t("act", { act })}</h3>}
                 <ol className="divide-border border-border bg-card divide-y rounded-lg border">
                   {numbers.map((number) => {
                     // Unresolved credits (spec 5.3) reach editors only, and are never shown on pages
@@ -293,22 +296,21 @@ export default async function SpexPage({ params }: Props) {
           </>
         ) : null;
       case "REBUS":
-        return !!page?.rebus ? (
+        return page?.rebus ? (
           <>
-            {page!.rebus && page!.rebusSolution ? (
+            {page.rebusSolution ? (
               <RebusReveal
-                rebus={page!.rebus}
-                solution={page!.rebusSolution}
+                rebus={page.rebus}
+                solution={page.rebusSolution}
               />
             ) : (
-              page!.rebus && (
-                <WikiImage
-                  image={page!.rebus}
-                  sizes="(min-width: 1024px) 48rem, 100vw"
-                  className="border-border w-full max-w-3xl rounded-lg border"
-                />
-              )
+              <WikiImage
+                image={page.rebus}
+                sizes="(min-width: 1024px) 48rem, 100vw"
+                className="border-border w-full max-w-3xl rounded-lg border"
+              />
             )}
+            {page.rebusSolutionText && <RebusSolutionText text={page.rebusSolutionText} />}
           </>
         ) : null;
       case "VEST":
@@ -430,6 +432,8 @@ export default async function SpexPage({ params }: Props) {
     .filter(({ body }) => body != null);
   const sections = [
     { id: "overview", title: t("sections.overview.title") },
+    ...(page?.descriptionHtml ? [{ id: "about", title: t("sections.about.title") }] : []),
+    ...(page?.introduction ? [{ id: "introduction", title: t("sections.introduction.title") }] : []),
     ...shown.map(({ section, anchor }) => ({ id: anchor, title: section.title })),
   ];
   const jsonLd = {
@@ -438,7 +442,7 @@ export default async function SpexPage({ params }: Props) {
     name: spex.title,
     dateCreated: page?.premiere ?? spex.year,
     genre: spex.category?.name,
-    description: page?.introduction ?? undefined,
+    description: page?.shortDescription ?? page?.introduction ?? undefined,
     image: spex.poster?.pageJpegUrl,
     isBasedOn: spex.parent
       ? { "@type": "CreativeWork", name: spex.parent.title, dateCreated: spex.parent.year }
@@ -509,6 +513,9 @@ export default async function SpexPage({ params }: Props) {
                 {spex.retired && <Badge variant="destructive">{t("retired")}</Badge>}
               </div>
             </div>
+            {page?.shortDescription && (
+              <p className="text-foreground/90 max-w-[60ch] text-lg leading-relaxed">{page.shortDescription}</p>
+            )}
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
               {page?.premiere && (
                 <>
@@ -564,9 +571,6 @@ export default async function SpexPage({ params }: Props) {
                 </>
               )}
             </dl>
-            {page?.introduction && <p className="text-foreground/90 text-lg leading-relaxed">{page.introduction}</p>}
-            {page?.shortDescription && <p className="text-foreground/80 leading-relaxed">{page.shortDescription}</p>}
-            <HtmlContent html={page?.descriptionHtml} />
             {viewer.author && (
               <div className="pt-2">
                 <Link
@@ -585,6 +589,26 @@ export default async function SpexPage({ params }: Props) {
         />
         <AnchorTarget />
 
+        {page?.descriptionHtml && (
+          <SpexSection
+            id="about"
+            title={t("sections.about.title")}
+          >
+            <HtmlContent html={page.descriptionHtml} />
+          </SpexSection>
+        )}
+        {page?.introduction && (
+          <SpexSection
+            id="introduction"
+            title={t("sections.introduction.title")}
+            subtitle={t("sections.introduction.subtitle")}
+          >
+            {/* The spex' own words, often verse: set apart as a quotation, with its line breaks */}
+            <blockquote className="border-primary/50 text-foreground/85 max-w-[75ch] border-l-2 pl-4 leading-relaxed whitespace-pre-line">
+              {page.introduction}
+            </blockquote>
+          </SpexSection>
+        )}
         {shown.map(({ section, anchor, body }) => (
           <SpexSection
             key={section.id}

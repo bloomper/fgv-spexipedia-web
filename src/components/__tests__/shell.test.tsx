@@ -206,7 +206,7 @@ describe("the shell", () => {
             published: false,
             poster: null,
           }}
-          introduction="Om en tjuv"
+          text="Om en tjuv"
         />
         <PersonName
           person={{ id: "p1", name: "Bertil Basson", nickname: "Basen", url: "https://register/spexare/p1" }}

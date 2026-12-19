@@ -92,4 +92,20 @@ describe("The media editor", () => {
       ])
     );
   });
+
+  it("saves the rebus's solution in words, keeping its images", async () => {
+    render(
+      <DialogsProvider>
+        <SpexMediaEditor
+          spex={{ ...spex, page: { ...spex.page, rebus: image("r1") } } as unknown as SpexEditData}
+          sectionKinds={sectionKinds}
+        />
+      </DialogsProvider>
+    );
+
+    expect(screen.getByRole("button", { name: "saveRebusSolutionText" })).toBeDisabled();
+    await userEvent.type(screen.getByRole("textbox", { name: "rebusSolutionText" }), " Sköt konungen ");
+    await userEvent.click(screen.getByRole("button", { name: "saveRebusSolutionText" }));
+    await waitFor(() => expect(actions.setRebusAction).toHaveBeenCalledWith("s1", "r1", null, "Sköt konungen"));
+  });
 });

@@ -40,7 +40,8 @@ test.describe("Reading", () => {
     await page.goto("/spex");
     expect(await linksTo(page, "/spex/")).not.toContain("/spex/2013-lasse-maja");
 
-    await expect(page.getByRole("link", { name: "Nyuppsättningar" })).toHaveAttribute("href", "/spex?show=revivals");
+    await page.getByRole("button", { name: "Nyuppsättningar" }).click();
+    await expect(page).toHaveURL(/\/spex\?show=revivals$/);
     // A fresh load: pages navigated away from stay hidden in the document, with their links
     await page.goto("/spex?show=revivals");
     const revivals = await linksTo(page, "/spex/");

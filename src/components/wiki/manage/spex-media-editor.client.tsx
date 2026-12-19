@@ -1,6 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Button } from "@bloomper/fgv-web-ui/ui/button";
+import { Label } from "@bloomper/fgv-web-ui/ui/label";
+import { Textarea } from "@bloomper/fgv-web-ui/ui/textarea";
+import { useServerState } from "@bloomper/fgv-web-ui/hooks/use-server-state";
 import { ImageListEditor } from "@/components/wiki/editor/image-list-editor.client";
 import { ImageSlot } from "@/components/wiki/editor/image-slot.client";
 import { PhotoPicker } from "@/components/wiki/editor/photo-picker.client";
@@ -16,8 +20,19 @@ import { imagesByKind } from "@/utils/kinds";
  */
 export function SpexMediaEditor({ spex, sectionKinds }: { spex: SpexEditData; sectionKinds: SectionKind[] }) {
   const t = useTranslations("Manage");
-  const { save } = useSave();
+  const { save, pending } = useSave();
   const page = spex.page;
+  const [solutionText, setSolutionText] = useServerState(page?.rebusSolutionText ?? "");
+  const saveRebus = (change: { rebus?: string | null; solution?: string | null; text?: string | null }) => {
+    const { rebus, solution, text } = {
+      rebus: page?.rebus?.id ?? null,
+      solution: page?.rebusSolution?.id ?? null,
+      text: page?.rebusSolutionText ?? null,
+      ...change,
+    };
+
+    return save(() => setRebusAction(spex.id, rebus, solution, text));
+  };
   const sections = spex.sections.filter((section) => section.content === "IMAGES" || section.content === "VEST");
   const imageKinds = (section: EditSection): EditKind[] =>
     sectionKinds.find((kind) => kind.id === section.kind.id)?.imageKinds ?? [];
@@ -62,14 +77,38 @@ export function SpexMediaEditor({ spex, sectionKinds }: { spex: SpexEditData; se
           label={t("rebus")}
           kind="REBUS"
           image={page?.rebus}
-          onChange={(imageId) => save(() => setRebusAction(spex.id, imageId, page?.rebusSolution?.id ?? null))}
+          onChange={(imageId) => saveRebus({ rebus: imageId })}
         />
         <ImageSlot
           label={t("rebusSolution")}
           kind="REBUS"
           image={page?.rebusSolution}
-          onChange={(imageId) => save(() => setRebusAction(spex.id, page?.rebus?.id ?? null, imageId))}
+          onChange={(imageId) => saveRebus({ solution: imageId })}
         />
+        <form
+          className="space-y-1.5 sm:col-span-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void saveRebus({ text: solutionText.trim() || null });
+          }}
+        >
+          <Label htmlFor="rebusSolutionText">{t("rebusSolutionText")}</Label>
+          <Textarea
+            id="rebusSolutionText"
+            rows={3}
+            maxLength={5000}
+            value={solutionText}
+            onChange={(event) => setSolutionText(event.target.value)}
+          />
+          <p className="text-muted-foreground text-xs">{t("rebusSolutionTextHelp")}</p>
+          <Button
+            type="submit"
+            size="sm"
+            disabled={pending || solutionText.trim() === (page?.rebusSolutionText ?? "")}
+          >
+            {t("saveRebusSolutionText")}
+          </Button>
+        </form>
       </div>
       <PhotoPicker
         title={t("groupPhotos")}

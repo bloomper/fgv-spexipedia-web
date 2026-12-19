@@ -98,7 +98,8 @@ export function creditLabel(credit: CreditLike | null | undefined): string | nul
 export function melodyMessage(number: {
   originalTitle?: string | null;
   originalArtist?: string | null;
-}): { key: "melody"; values: { title: string } } | { key: "melodyBy"; values: { title: string; artist: string } } | null {
+}):
+  { key: "melody"; values: { title: string } } | { key: "melodyBy"; values: { title: string; artist: string } } | null {
   const title = number.originalTitle?.trim();
   const artist = number.originalArtist?.trim();
 
@@ -134,6 +135,12 @@ export const SECTION_IDS = [
 ] as const;
 
 export type SectionId = (typeof SECTION_IDS)[number];
+
+/**
+ * Whether a list is divided into acts. Many lists, such as every imported list of numbers, do not say which act things
+ * are in, and all are then in act 1: a lone "Akt 1" would claim something nobody knows.
+ */
+export const hasActs = (items: readonly { act: number }[]) => items.some((item) => item.act !== 1);
 
 /** Groups items by a key, keeping the first appearance's order. */
 export function groupBy<T, K>(items: readonly T[], key: (item: T) => K): [K, T[]][] {

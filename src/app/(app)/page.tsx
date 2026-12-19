@@ -129,7 +129,7 @@ export default async function HomePage({ searchParams }: Props) {
             <p className="text-muted-foreground text-xs tracking-[0.25em] uppercase">{t("spexOfTheYear")}</p>
             <SpexCard
               spex={featured}
-              introduction={featured.page?.introduction}
+              text={featured.page?.shortDescription ?? featured.page?.introduction}
             />
           </div>
         )}

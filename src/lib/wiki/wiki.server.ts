@@ -56,7 +56,7 @@ const StartPageQuery = graphql(`
   query StartPage {
     startPage {
       welcome
-      spexOfTheYear { ...SpexTile page { introduction } }
+      spexOfTheYear { ...SpexTile page { introduction shortDescription } }
       thisDay { date text spex { id slug title year } }
       decades { decade spex { ...SpexTile } }
     }
@@ -80,6 +80,7 @@ const SpexPageQuery = graphql(`
         vestWornBy { ...CreditFields }
         rebus { ...ImageFields }
         rebusSolution { ...ImageFields }
+        rebusSolutionText
         groupPhotos: photos(section: GROUP) { ...PhotoSetFields }
       }
       characters {
@@ -139,7 +140,7 @@ const CategoryQuery = graphql(`
     spexCategory(id: $id) {
       id name firstYear descriptionHtml retired
       logo { ...ImageFields }
-      spex { ...SpexTile page { introduction } }
+      spex { ...SpexTile page { introduction shortDescription } }
     }
   }
 `);

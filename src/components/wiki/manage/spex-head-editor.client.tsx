@@ -372,17 +372,6 @@ export function SpexTextsEditor({ spex }: { spex: SpexEditData }) {
         />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="introduction">{t("introduction")}</Label>
-        <Textarea
-          id="introduction"
-          rows={3}
-          maxLength={1000}
-          value={values.introduction}
-          onChange={(event) => set("introduction")(event.target.value)}
-        />
-        <p className="text-muted-foreground text-xs">{t("introductionHelp")}</p>
-      </div>
-      <div className="space-y-1.5">
         <Label htmlFor="shortDescription">{t("shortDescription")}</Label>
         <Textarea
           id="shortDescription"
@@ -400,6 +389,17 @@ export function SpexTextsEditor({ spex }: { spex: SpexEditData }) {
         onChange={set("description")}
         rows={10}
       />
+      <div className="space-y-1.5">
+        <Label htmlFor="introduction">{t("introduction")}</Label>
+        <Textarea
+          id="introduction"
+          rows={8}
+          maxLength={20000}
+          value={values.introduction}
+          onChange={(event) => set("introduction")(event.target.value)}
+        />
+        <p className="text-muted-foreground text-xs">{t("introductionHelp")}</p>
+      </div>
       <MarkdownEditor
         id="synopsis"
         label={t("synopsis")}
