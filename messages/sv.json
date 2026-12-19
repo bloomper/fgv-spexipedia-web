@@ -279,8 +279,6 @@
   },
   "Browse": {
     "title": "Spex",
-    "categories": "Spexkategorier",
-    "decades": "Decennier",
     "decade": "{decade}-talet",
     "show": "Visa",
     "shown": {
@@ -288,7 +286,16 @@
       "revivals": "Nyuppsättningar",
       "all": "Båda"
     },
-    "metaDescription": "Alla Chalmersspex med en sida i Spexipedia, år för år och kategori för kategori, från de första uppsättningarna till i dag."
+    "metaDescription": "Alla Chalmersspex med en sida i Spexipedia, år för år och kategori för kategori, från de första uppsättningarna till i dag.",
+    "filters": "Filtrera spex",
+    "search": "Sök titel eller år",
+    "category": "Spexkategori",
+    "allCategories": "Alla kategorier",
+    "decadeLabel": "Årtionde",
+    "allDecades": "Alla årtionden",
+    "resetFilters": "Rensa filtret",
+    "none": "Inga spex matchar.",
+    "aboutCategory": "Mer om {name}"
   },
   "Category": {
     "since": "Sedan {year}",
@@ -340,6 +347,13 @@
       "overview": {
         "title": "Översikt",
         "subtitle": "Om spexet"
+      },
+      "about": {
+        "title": "Om spexet"
+      },
+      "introduction": {
+        "title": "Introduktion",
+        "subtitle": "Med spexets egna ord"
       }
     },
     "fromWork": "ur {work}",
@@ -372,7 +386,8 @@
       "openDocument": "Öppna i Spexarkivet"
     },
     "metaLead": "{revival, select, true {Nyuppsättningen av} other {Spexet}} {title}, {year}.",
-    "metaLeadCategory": "{revival, select, true {Nyuppsättningen av} other {Spexet}} {title} av {category}, {year}."
+    "metaLeadCategory": "{revival, select, true {Nyuppsättningen av} other {Spexet}} {title} av {category}, {year}.",
+    "solutionText": "Visa lösningen i ord"
   },
   "Photos": {
     "unavailable": "Spexgram kan inte nås just nu.",
@@ -399,7 +414,7 @@
   },
   "Revisions": {
     "fields": {
-      "INTRODUCTION": "ingress",
+      "INTRODUCTION": "introduktion",
       "DESCRIPTION": "beskrivning",
       "SYNOPSIS": "handling"
     },
@@ -576,8 +591,8 @@
     "publish": "Publicera",
     "unpublish": "Avpublicera",
     "premiere": "Premiär",
-    "introduction": "Ingress",
-    "introductionHelp": "Kort, för spexkort och förhandsvisningar när sidan delas.",
+    "introduction": "Introduktion",
+    "introductionHelp": "Spexets egen introduktion, till exempel ur programmet. Visas som ett citat i ett eget avsnitt; radbrytningar behålls.",
     "description": "Beskrivning",
     "synopsis": "Handling",
     "vestDescription": "Spexvästen",
@@ -650,7 +665,7 @@
     "fromWorkPlaceholder": "t.ex. en musikal eller film",
     "firstLine": "Första raden",
     "shortDescription": "Kort beskrivning",
-    "shortDescriptionHelp": "En mening eller två, för listor och sidans huvud.",
+    "shortDescriptionHelp": "En mening eller två: överst på sidan, på spexkorten och i förhandsvisningar när sidan delas.",
     "noFactKinds": "Det finns inga sorters fakta än; en administratör lägger till dem.",
     "factsRevivalHelp": "En nyuppsättning utan egna fakta visar uruppsättningens; sparade fakta här blir nyuppsättningens egna.",
     "factDateHelp": "År, år och månad, eller datum: 1984, 1984-05 eller 1984-05-12.",
@@ -690,7 +705,7 @@
       "items": {
         "POSTER": "affisch",
         "PREMIERE": "premiär",
-        "INTRODUCTION": "ingress",
+        "INTRODUCTION": "introduktion",
         "SHORT_DESCRIPTION": "kort beskrivning",
         "DESCRIPTION": "beskrivning",
         "SYNOPSIS": "handling",
@@ -750,7 +765,10 @@
     "sectionNoMaterial": "Inget du har tillgång till",
     "sectionChoose": "Välj …",
     "sectionAddress": "… eller en adress från applikationen",
-    "sectionAddressHelp": "T.ex. en video i Spexflix (med ?t= för var den börjar), ett album i Spexgram eller Spexify, eller ett dokument i Spexarkivet."
+    "sectionAddressHelp": "T.ex. en video i Spexflix (med ?t= för var den börjar), ett album i Spexgram eller Spexify, eller ett dokument i Spexarkivet.",
+    "rebusSolutionText": "Rebusens lösning i ord",
+    "rebusSolutionTextHelp": "I stället för eller utöver en bild av lösningen. Läsaren måste öppna den själv.",
+    "saveRebusSolutionText": "Spara lösningen"
   },
   "BaseData": {
     "title": "Basdata",

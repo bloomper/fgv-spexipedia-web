@@ -208,6 +208,7 @@ const SpexEditQuery = graphql(`
         vestWornBy { ...EditCredit }
         rebus { ...ImageFields }
         rebusSolution { ...ImageFields }
+        rebusSolutionText
         groupPhotos: photos(section: GROUP) { ...PhotoSetFields }
         boardPhotos: photos(section: BOARD) { ...PhotoSetFields }
         history { ...RevisionFields }
@@ -261,7 +262,7 @@ const SpexPageSetPhotos = graphql(
   `mutation SpexPageSetPhotos($spexId: ID!, $section: PhotoSection!, $characterId: ID, $itemIds: [ID!]!) { spexPageSetPhotos(spexId: $spexId, section: $section, characterId: $characterId, itemIds: $itemIds) { published } }`
 );
 const SpexPageSetRebus = graphql(
-  `mutation SpexPageSetRebus($spexId: ID!, $rebusImageId: ID, $solutionImageId: ID) { spexPageSetRebus(spexId: $spexId, rebusImageId: $rebusImageId, solutionImageId: $solutionImageId) { published } }`
+  `mutation SpexPageSetRebus($spexId: ID!, $rebusImageId: ID, $solutionImageId: ID, $solutionText: String) { spexPageSetRebus(spexId: $spexId, rebusImageId: $rebusImageId, solutionImageId: $solutionImageId, solutionText: $solutionText) { published } }`
 );
 const SpexPageSetPublished = graphql(
   `mutation SpexPageSetPublished($spexId: ID!, $published: Boolean!) { spexPageSetPublished(spexId: $spexId, published: $published) { published } }`
@@ -348,8 +349,12 @@ export const spexPageSetPhotos = (
   characterId: string | null,
   itemIds: string[]
 ) => runMutation(SpexPageSetPhotos, { spexId, section, characterId, itemIds });
-export const spexPageSetRebus = (spexId: string, rebusImageId: string | null, solutionImageId: string | null) =>
-  runMutation(SpexPageSetRebus, { spexId, rebusImageId, solutionImageId });
+export const spexPageSetRebus = (
+  spexId: string,
+  rebusImageId: string | null,
+  solutionImageId: string | null,
+  solutionText: string | null
+) => runMutation(SpexPageSetRebus, { spexId, rebusImageId, solutionImageId, solutionText });
 export const spexPageSetPublished = (spexId: string, published: boolean) =>
   runMutation(SpexPageSetPublished, { spexId, published });
 export const characterCreate = (spexId: string, input: CharacterInput) =>

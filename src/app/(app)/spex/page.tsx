@@ -9,14 +9,23 @@ import { publicMetadata } from "@/lib/wiki/metadata.server";
 import { groupBy } from "@/utils/wiki";
 import { SortControl } from "@/components/sort-control";
 import { parseSort, type SortChoice, sortItems } from "@/utils/sorting";
-import { LinkSegments } from "@bloomper/fgv-web-ui/shell/link-tabs";
-import { parseShown, SHOWN, shownHref } from "@/utils/spex-filter";
-import { chipVariants } from "@bloomper/fgv-web-ui/shell/chips";
+import { DataEmpty } from "@bloomper/fgv-web-ui/shell/data-empty";
+import {
+  FilterBar,
+  FilterChoice,
+  FilterReset,
+  FilterSearch,
+  FilterSelect,
+} from "@bloomper/fgv-web-ui/shell/url-filters";
+import { parseShown, SHOWN } from "@/utils/spex-filter";
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 const FIELDS = ["year", "title"] as const;
 const DEFAULT: SortChoice<(typeof FIELDS)[number]> = { field: "year", dir: "asc" };
+
+const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+const decadeOf = (year: string) => `${year.slice(0, 3)}0`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Browse");
@@ -25,8 +34,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Every spex with a published page (and, for authors, the others), with the categories to browse by: by year in
- * decades, or by title in one list, either way round as the visitor picks.
+ * Every spex with a published page (and, for authors, the others), narrowed by text, category, decade and whether
+ * revivals are shown, in the address: by year in decades, or by title in one list, either way round as the visitor
+ * picks.
  */
 export default async function BrowsePage({ searchParams }: Props) {
   const [t, ts, data, viewer, params] = await Promise.all([
@@ -40,8 +50,17 @@ export default async function BrowsePage({ searchParams }: Props) {
   const shown = parseShown(params);
   // The server lists every spex, as base data; the pages of unpublished ones are for authors only. Originals only
   // unless the visitor asks for revivals too (?show=all) or only (?show=revivals).
+  const q = first(params.q)?.trim().slice(0, 100) || undefined;
+  const category = data?.spexCategories.find((item) => item.id === first(params.category));
+  const decade = /^\d{3}0$/.test(first(params.decade) ?? "") ? first(params.decade) : undefined;
   const visible = (data?.spexAll ?? []).filter(
-    (s) => !s.retired && (s.published || viewer.author) && (shown === "all" || (shown === "revivals") === s.revival)
+    (s) =>
+      !s.retired &&
+      (s.published || viewer.author) &&
+      (shown === "all" || (shown === "revivals") === s.revival) &&
+      (!category || s.category?.id === category.id) &&
+      (!decade || decadeOf(s.year) === decade) &&
+      (!q || `${s.title} ${s.year}`.toLocaleLowerCase("sv").includes(q.toLocaleLowerCase("sv")))
   );
   const spex =
     sort.field === "year"
@@ -57,53 +76,13 @@ export default async function BrowsePage({ searchParams }: Props) {
           (s) => s.title,
           (s) => s.year
         );
-  const decades = sort.field === "year" ? groupBy(spex, (s) => `${s.year.slice(0, 3)}0`) : [];
+  const decades = sort.field === "year" ? groupBy(spex, (s) => decadeOf(s.year)) : [];
 
   return (
     <Page variant="content">
-      <PageHeader title={t("title")} />
-      <div className="space-y-3">
-        {(data?.spexCategories ?? []).length > 0 && (
-          <nav
-            aria-label={t("categories")}
-            className="flex flex-wrap gap-2"
-          >
-            {(data?.spexCategories ?? []).map((category) => (
-              <Link
-                key={category.id}
-                href={`/categories/${category.id}`}
-                className={chipVariants()}
-              >
-                {category.name}
-              </Link>
-            ))}
-          </nav>
-        )}
-        {decades.length > 0 && (
-          <nav
-            aria-label={t("decades")}
-            className="flex flex-wrap gap-2"
-          >
-            {decades.map(([decade]) => (
-              <a
-                key={decade}
-                href={`#decade-${decade}`}
-                className={chipVariants()}
-              >
-                {t("decade", { decade })}
-              </a>
-            ))}
-          </nav>
-        )}
-        <div className="flex flex-wrap items-center gap-2">
-          <LinkSegments
-            label={t("show")}
-            items={SHOWN.map((choice) => ({
-              href: shownHref("/spex", params, choice),
-              label: t(`shown.${choice}`),
-              active: choice === shown,
-            }))}
-          />
+      <PageHeader
+        title={t("title")}
+        actions={
           <SortControl
             path="/spex"
             params={params}
@@ -114,8 +93,58 @@ export default async function BrowsePage({ searchParams }: Props) {
               { field: "title", label: ts("title") },
             ]}
           />
-        </div>
-      </div>
+        }
+      />
+      <FilterBar
+        label={t("filters")}
+        values={{
+          q,
+          category: category?.id,
+          decade,
+          show: shown === SHOWN[0] ? undefined : shown,
+          sort: first(params.sort),
+          dir: first(params.dir),
+        }}
+      >
+        <FilterSearch
+          name="q"
+          label={t("search")}
+        />
+        <FilterSelect
+          name="category"
+          label={t("category")}
+          allLabel={t("allCategories")}
+          options={(data?.spexCategories ?? []).map((item) => ({ value: item.id, label: item.name }))}
+        />
+        <FilterSelect
+          name="decade"
+          label={t("decadeLabel")}
+          allLabel={t("allDecades")}
+          options={[...new Set((data?.spexAll ?? []).map((s) => decadeOf(s.year)))]
+            .sort()
+            .map((item) => ({ value: item, label: t("decade", { decade: item }) }))}
+        />
+        <FilterChoice
+          name="show"
+          label={t("show")}
+          options={SHOWN.map((choice) => ({ value: choice, label: t(`shown.${choice}`) }))}
+        />
+        <FilterReset
+          names={["q", "category", "decade", "show"]}
+          label={t("resetFilters")}
+        />
+      </FilterBar>
+      {category && (
+        <p className="text-sm">
+          <Link
+            href={`/categories/${category.id}`}
+            className="text-link hover:text-link/80"
+          >
+            {t("aboutCategory", { name: category.name })}
+          </Link>
+        </p>
+      )}
+      {spex.length === 0 && <DataEmpty title={t("none")} />}
       {sort.field === "title" && (
         <div className="grid grid-cols-3 gap-2 sm:gap-4 md:grid-cols-4 xl:grid-cols-6">
           {spex.map((s) => (

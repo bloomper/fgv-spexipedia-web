@@ -21,7 +21,7 @@ export type SpexCardData = {
  * A spex as a tile: its poster, year and title, and for authors how much of its page is filled in (a bar along the
  * poster's foot, and the percentage).
  */
-export function SpexCard({ spex, introduction }: { spex: SpexCardData; introduction?: string | null }) {
+export function SpexCard({ spex, text }: { spex: SpexCardData; text?: string | null }) {
   const t = useTranslations("Spex");
 
   return (
@@ -77,7 +77,7 @@ export function SpexCard({ spex, introduction }: { spex: SpexCardData; introduct
         <p className="wiki-heading group-hover:text-link text-base leading-tight font-semibold [overflow-wrap:anywhere] sm:text-lg">
           {spex.title}
         </p>
-        {introduction && <p className="text-muted-foreground line-clamp-2 text-xs">{introduction}</p>}
+        {text && <p className="text-muted-foreground line-clamp-2 text-xs">{text}</p>}
       </div>
     </Link>
   );

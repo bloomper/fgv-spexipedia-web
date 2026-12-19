@@ -249,9 +249,14 @@ export async function setPagePhotosAction(
   return author(async () => (await edit.spexPageSetPhotos(spexId, section, characterId, itemIds), null));
 }
 
-export async function setRebusAction(spexId: string, rebusImageId: string | null, solutionImageId: string | null) {
+export async function setRebusAction(
+  spexId: string,
+  rebusImageId: string | null,
+  solutionImageId: string | null,
+  solutionText: string | null
+) {
   requireIds(spexId, rebusImageId, solutionImageId);
-  return author(async () => (await edit.spexPageSetRebus(spexId, rebusImageId, solutionImageId), null));
+  return author(async () => (await edit.spexPageSetRebus(spexId, rebusImageId, solutionImageId, solutionText), null));
 }
 
 export async function setPagePublishedAction(spexId: string, published: boolean) {

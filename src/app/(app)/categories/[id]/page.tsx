@@ -62,7 +62,7 @@ export default async function CategoryPage({ params }: Props) {
             <SpexCard
               key={spex.id}
               spex={spex}
-              introduction={spex.page?.introduction}
+              text={spex.page?.shortDescription ?? spex.page?.introduction}
             />
           ))}
       </div>

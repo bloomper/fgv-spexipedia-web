@@ -17,22 +17,3 @@ export function parseShown(params: Params): Shown {
 
   return SHOWN.includes(value as Shown) ? (value as Shown) : DEFAULT;
 }
-
-/** The address of the list with another choice, keeping the rest of the address (the order). */
-export function shownHref(path: string, params: Params, shown: Shown): string {
-  const query = new URLSearchParams();
-
-  for (const [key, value] of Object.entries(params)) {
-    const v = Array.isArray(value) ? value[0] : value;
-
-    if (key !== "show" && v !== undefined) {
-      query.set(key, v);
-    }
-  }
-  if (shown !== DEFAULT) {
-    query.set("show", shown);
-  }
-  const search = query.toString();
-
-  return search ? `${path}?${search}` : path;
-}
