@@ -48,7 +48,7 @@ export const appendLogoutParams = (logoutUrl: string, locale?: string, theme?: "
   return `${logoutUrl}${separator}${urlParams.toString()}`;
 };
 
-/** The theme as Keycloak's pages know it: they are light or dark, so the spex theme is the one it is based on. */
+/** The theme as Keycloak's pages know it: they are light or dark, so a spex theme is the one it is based on. */
 export function normalizeTheme(value?: string): "light" | "dark" | "system" | undefined {
   return themeBase(value);
 }
