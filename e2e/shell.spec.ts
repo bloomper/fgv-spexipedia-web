@@ -118,7 +118,7 @@ test.describe("The spex themes", () => {
     await page.goto("/spex");
     await acceptCookies(page);
     await page.getByRole("button", { name: "Byt tema" }).click();
-    await page.getByRole("group", { name: "Spex" }).getByRole("menuitem", { name: "Affisch" }).click();
+    await page.getByRole("group", { name: "Tema" }).getByRole("menuitem", { name: "Affisch" }).click();
     await expect(page.locator("html")).toHaveClass(/\bspex-poster\b/);
 
     await page.goto("/articles");
