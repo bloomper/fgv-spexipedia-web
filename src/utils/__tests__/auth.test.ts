@@ -36,6 +36,8 @@ describe("normalizeTheme", () => {
     expect(normalizeTheme("dark")).toBe("dark");
     expect(normalizeTheme("light")).toBe("light");
     expect(normalizeTheme("system")).toBe("system");
+    // Keycloak has no spex theme; it gets the one it is based on
+    expect(normalizeTheme("spex")).toBe("dark");
     expect(normalizeTheme("neon")).toBeUndefined();
     expect(normalizeTheme(undefined)).toBeUndefined();
   });

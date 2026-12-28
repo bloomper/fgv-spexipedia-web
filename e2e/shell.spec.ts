@@ -110,3 +110,25 @@ test.describe("The application shell", () => {
     await expect(page.getByRole("heading", { name: "Logga in för att se det här" })).toBeVisible();
   });
 });
+
+test.describe("The spex theme", () => {
+  test("is chosen in the header, stays, and keeps pages within a phone's screen", async ({ page }) => {
+    await page.goto("/spex");
+    await acceptCookies(page);
+    await page.getByRole("button", { name: "Byt tema" }).click();
+    await page.getByRole("menuitem", { name: "Spex", exact: true }).click();
+    await expect(page.locator("html")).toHaveClass(/\bspex\b/);
+
+    await page.setViewportSize({ width: 320, height: 800 });
+    for (const path of ["/", "/spex", "/articles", "/about"]) {
+      await page.goto(path);
+      await expect(page.locator("html")).toHaveClass(/\bspex\b/);
+      // The doodles are drawn behind the page, and never in the way
+      await expect(page.locator("[data-spex-decor]").first()).toHaveCSS("pointer-events", "none");
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+        `${path} is no wider than the screen`
+      ).toBeLessThanOrEqual(0);
+    }
+  });
+});

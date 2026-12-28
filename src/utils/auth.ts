@@ -1,3 +1,4 @@
+import { themeBase } from "@bloomper/fgv-web-ui/shell/themes";
 import { AccessTokenClaims, type Role } from "@/types/auth";
 
 export const CLIENT_ID = "fgv-spexipedia";
@@ -47,9 +48,9 @@ export const appendLogoutParams = (logoutUrl: string, locale?: string, theme?: "
   return `${logoutUrl}${separator}${urlParams.toString()}`;
 };
 
+/** The theme as Keycloak's pages know it: they are light or dark, so the spex theme is the one it is based on. */
 export function normalizeTheme(value?: string): "light" | "dark" | "system" | undefined {
-  if (value === "light" || value === "dark" || value === "system") return value;
-  return undefined;
+  return themeBase(value);
 }
 
 /**

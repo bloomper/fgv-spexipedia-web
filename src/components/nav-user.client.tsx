@@ -19,6 +19,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { signOut } from "@/lib/auth-client";
 import { appendLogoutParams } from "@/utils/auth";
+import { themeBase } from "@bloomper/fgv-web-ui/shell/themes";
 import { useTheme } from "next-themes";
 
 function getInitials(name?: string | null | undefined, email?: string | null | undefined) {
@@ -124,12 +125,10 @@ export function NavUser({ accountUrl, user }: { accountUrl: string; user: Sessio
             <DropdownMenuItem
               className="flex items-center gap-2"
               onClick={async () => {
-                const themeParam = theme === "light" || theme === "dark" || theme === "system" ? theme : undefined;
-
                 const { data } = await signOut({ disableRedirect: true });
 
                 toast.message(t("Common.loggedOut"));
-                window.location.assign(data?.url ? appendLogoutParams(data.url, locale, themeParam) : "/");
+                window.location.assign(data?.url ? appendLogoutParams(data.url, locale, themeBase(theme)) : "/");
               }}
             >
               <LogOut className="h-4 w-4" />
