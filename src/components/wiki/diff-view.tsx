@@ -1,5 +1,5 @@
 import { diffLines } from "@/utils/diff";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 /**
  * Two texts' differences line by line: removed lines struck through in red, added ones in green.

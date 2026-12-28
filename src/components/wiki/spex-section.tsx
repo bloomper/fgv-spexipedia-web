@@ -19,7 +19,9 @@ export function SpexSection({
       id={id}
       aria-labelledby={`${id}-heading`}
       data-section
-      className="border-border/60 scroll-mt-28 space-y-4 border-t pt-8 xl:scroll-mt-20"
+      // The section bar has a line of its own, and one is enough: the first section, right below it, has none, and a
+      // section one jumps to stops with its line behind the bar
+      className="border-border/60 scroll-mt-[calc(7rem+var(--spex-edge,0px))] space-y-4 border-t pt-8 xl:scroll-mt-[calc(5rem+var(--spex-edge,0px))] max-xl:[[data-section-bar]+&]:scroll-mt-[calc(8.5rem+var(--spex-edge,0px))] max-xl:[[data-section-bar]+&]:border-t-0 max-xl:[[data-section-bar]+&]:pt-0"
     >
       <header className="space-y-1">
         <h2

@@ -2,7 +2,7 @@
 
 import { type ReactNode, useRef, useState } from "react";
 import { ChevronsLeftRight } from "lucide-react";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 /**
  * Two pictures in one frame with a divider between them, as the compare slider on the Apps Script pages: `front` shows

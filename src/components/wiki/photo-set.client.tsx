@@ -8,7 +8,7 @@ import Video from "yet-another-react-lightbox/plugins/video";
 import "yet-another-react-lightbox/styles.css";
 import "yet-another-react-lightbox/plugins/captions.css";
 import { ExternalLink, ImageOff, Lock, Play } from "lucide-react";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 export type PhotoData = {
   itemId: string;

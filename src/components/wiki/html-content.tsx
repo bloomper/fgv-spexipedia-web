@@ -1,4 +1,4 @@
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 /**
  * Markdown the server has rendered: HTML escaped, links made safe, `[[Title]]` resolved. Never pass anything else.

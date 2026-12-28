@@ -11,7 +11,7 @@ import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
 import { appRefMarkdown } from "@/utils/app-refs";
 import { Link2 } from "lucide-react";
 import { toast } from "sonner";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 /**
  * Markdown with a preview: CommonMark with tables, `[[Title]]` links to articles, and links to material in the other

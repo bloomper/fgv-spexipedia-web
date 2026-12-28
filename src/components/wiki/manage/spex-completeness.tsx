@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { ChevronDown } from "lucide-react";
 import type { Completeness } from "@/lib/wiki/edit.server";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 export const percent = (share: number) => Math.round(share * 100);
 

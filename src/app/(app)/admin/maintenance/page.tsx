@@ -4,8 +4,9 @@ import { getMaintenanceJobs } from "@/lib/admin/admin.server";
 import { formatInstant } from "@/utils/format";
 import { Policies } from "@/utils/policy.server";
 import { withPolicyPage } from "@/utils/route.server";
+import { runMaintenanceJobAction } from "../actions.server";
 import { RefreshWhileRunning } from "./refresh-while-running.client";
-import { RunJobButton } from "./run-job-button.client";
+import { RunJobButton } from "@bloomper/fgv-web-ui/shell/run-job-button";
 import { Page, PageHeader } from "@bloomper/fgv-web-ui/shell/page-header";
 
 /**
@@ -51,6 +52,8 @@ export default async function MaintenancePage() {
               <div className="mt-auto">
                 <RunJobButton
                   job={job.job}
+                  title={t(`jobs.${job.job}.title`)}
+                  run={runMaintenanceJobAction}
                   running={job.running}
                 />
               </div>

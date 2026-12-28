@@ -11,7 +11,7 @@ import { Drama, Lock } from "lucide-react";
 import { CompareSlider } from "@/components/wiki/compare-slider.client";
 import { WikiImage, type WikiImageData } from "@/components/wiki/wiki-image";
 import type { PhotoData } from "@/components/wiki/photo-set.client";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 import { chipVariants } from "@bloomper/fgv-web-ui/shell/chips";
 
 /** The photos of the actors, as a view beside the image kinds. */
@@ -133,7 +133,7 @@ export function RoleGrid({ views, cards }: { views: RoleView[]; cards: RoleCardD
             <article
               key={card.id}
               id={`character-${card.id}`}
-              className="border-border bg-card flex scroll-mt-28 flex-col overflow-hidden rounded-lg border xl:scroll-mt-20"
+              className="border-border bg-card flex scroll-mt-[calc(8rem+var(--spex-edge,0px))] flex-col overflow-hidden rounded-lg border xl:scroll-mt-[calc(5rem+var(--spex-edge,0px))]"
             >
               {framed && card.arts.length === 0 && (
                 <div className="bg-muted/50 flex aspect-[2/3] items-center justify-center">

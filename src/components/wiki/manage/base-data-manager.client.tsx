@@ -3,7 +3,18 @@
 import { type ReactNode, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Archive, ArchiveRestore, ArrowDown, ArrowUp, ArrowUpDown, GitMerge, Pencil, Plus, Save, X } from "lucide-react";
+import {
+  Archive,
+  ArchiveRestore,
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  GitMerge,
+  Pencil,
+  Plus,
+  Save,
+  X,
+} from "lucide-react";
 import { Button, buttonVariants } from "@bloomper/fgv-web-ui/ui/button";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { Label } from "@bloomper/fgv-web-ui/ui/label";
@@ -29,7 +40,7 @@ import {
 import type { BaseData } from "@/lib/wiki/edit.server";
 import type { ActionResult } from "@/lib/graphql.server";
 import type { BaseDataKind, PersonOrder } from "@/gql/graphql";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 import { categoryYears } from "@/utils/spex-years";
 
 type Row = { id: string; label: string; retired?: boolean; categoryId?: string; extra?: ReactNode };

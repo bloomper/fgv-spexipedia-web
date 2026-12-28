@@ -7,7 +7,7 @@ import Zoom from "yet-another-react-lightbox/plugins/zoom";
 import "yet-another-react-lightbox/styles.css";
 import "yet-another-react-lightbox/plugins/captions.css";
 import { WikiImage, type WikiImageData } from "@/components/wiki/wiki-image";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 export type GalleryImage = { image: WikiImageData; caption?: string | null };
 
@@ -57,7 +57,7 @@ export function ImageGallery({
                 className={cn(
                   "aspect-[4/3] w-full transition-transform hover:scale-[1.02]",
                   // A portrait (a costume sketch) shown whole, not cut to a landscape frame with its head gone
-                  image.height > image.width ? "object-contain" : "object-cover",
+                  image.height > image.width ? "object-contain" : "object-cover"
                 )}
               />
             </button>

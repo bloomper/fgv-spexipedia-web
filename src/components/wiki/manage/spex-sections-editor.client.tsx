@@ -24,11 +24,11 @@ import { useSave } from "@/components/wiki/editor/use-save.client";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
 import { setSectionsAction } from "@/app/(app)/manage/actions.server";
 import { appRefAction } from "@/app/(app)/articles/actions.server";
-import { useServerState } from "@/hooks/use-server-state.client";
+import { useServerState } from "@bloomper/fgv-web-ui/hooks/use-server-state";
 import type { EditSection, SectionKind, SpexEditData } from "@/lib/wiki/edit.server";
 import type { SectionContent } from "@/gql/graphql";
 import { isExternal } from "@/utils/kinds";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 /** Material of another application a section can show, from what the spex has there. */
 export type SectionMaterial = { content: SectionContent; id: string; title: string };

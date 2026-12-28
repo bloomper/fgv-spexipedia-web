@@ -92,6 +92,11 @@ The theme, the shadcn components and the application shell come from `@bloomper/
 - The shell's texts live in the package under `FgvUi`; `withFgvMessages` adds them wherever messages are loaded
   (`src/i18n/request.ts`, `src/app/layout.tsx`, `changeLocale` in `src/app/provider.client.tsx`), and
   `FgvShellProvider` there hands the shell `changeLocale` and Umami's `track`.
+- What every application does alike is the package's too, never a local copy: `AppProvider` (wrapped in
+  `src/app/provider.client.tsx`), `NavUser`, `LogoutButton`, the About, Support and error pages, `FormValidation`,
+  `DatePicker`, `FileInput`, `SubmitButton`, `PeriodFilter`, `ChangeLog` (bound to this application's log in
+  `src/components/audit/change-log.tsx`), `RunJobButton`, and in `server/` Umami, Gravatar and the login-error
+  route. The package's README lists them. Roles, sessions and the GraphQL client are the application's own.
 - Installing needs a token, even locally: `.npmrc` reads `NODE_AUTH_TOKEN` (a token with `read:packages`). CI uses
   `GITHUB_TOKEN`, and the image build gets it as the `npm_token` build secret.
 - Vitest inlines the package (`server.deps.inline`) so the mocks in the setup file reach it.

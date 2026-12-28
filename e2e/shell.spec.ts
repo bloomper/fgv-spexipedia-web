@@ -110,3 +110,46 @@ test.describe("The application shell", () => {
     await expect(page.getByRole("heading", { name: "Logga in för att se det här" })).toBeVisible();
   });
 });
+
+test.describe("The spex themes", () => {
+  const themes = ["curtain", "poster", "silent", "nights", "royal", "western", "script"];
+
+  test("are chosen in the header, and stay", async ({ page }) => {
+    await page.goto("/spex");
+    await acceptCookies(page);
+    await page.getByRole("button", { name: "Byt tema" }).click();
+    await page.getByRole("group", { name: "Tema" }).getByRole("menuitem", { name: "Affisch" }).click();
+    await expect(page.locator("html")).toHaveClass(/\btheme-poster\b/);
+
+    await page.goto("/articles");
+    await expect(page.locator("html")).toHaveClass(/\btheme-poster\b/);
+    // The doodles are drawn behind the page, and never in the way
+    await expect(page.locator("[data-spex-decor]").first()).toHaveCSS("pointer-events", "none");
+  });
+
+  test("the surprise is one of them, and is still the choice afterwards", async ({ page }) => {
+    await page.goto("/spex");
+    await acceptCookies(page);
+    await page.getByRole("button", { name: "Byt tema" }).click();
+    await page.getByRole("menuitem", { name: "Överraska mig" }).click();
+    await page.reload();
+    await expect(page.locator("html")).toHaveClass(/\btheme-/);
+    await page.getByRole("button", { name: "Byt tema" }).click();
+    await expect(page.getByRole("menuitem", { name: "Överraska mig" })).toHaveAttribute("aria-current", "true");
+  });
+
+  test("keep pages within a phone's screen", async ({ page, context, baseURL }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    for (const theme of themes) {
+      await context.addCookies([{ name: "theme", value: `theme-${theme}`, url: baseURL! }]);
+      for (const path of ["/", "/spex", "/about"]) {
+        await page.goto(path);
+        await expect(page.locator("html")).toHaveClass(new RegExp(`\\btheme-${theme}\\b`));
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+          `${path} in ${theme} is no wider than the screen`
+        ).toBeLessThanOrEqual(0);
+      }
+    }
+  });
+});

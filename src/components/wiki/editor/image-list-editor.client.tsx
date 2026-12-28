@@ -10,8 +10,8 @@ import { NativeSelect, NativeSelectOption } from "@bloomper/fgv-web-ui/ui/native
 import { Spinner } from "@bloomper/fgv-web-ui/ui/spinner";
 import { WikiImage, type WikiImageData } from "@/components/wiki/wiki-image";
 import { ACCEPTED_IMAGES, uploadImage } from "@/components/wiki/editor/upload.client";
-import { useServerState } from "@/hooks/use-server-state.client";
-import { cn } from "@/utils/utils";
+import { useServerState } from "@bloomper/fgv-web-ui/hooks/use-server-state";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 import type { ImageRefInput } from "@/gql/graphql";
 import { offeredKinds, type KindOption } from "@/utils/kinds";
 

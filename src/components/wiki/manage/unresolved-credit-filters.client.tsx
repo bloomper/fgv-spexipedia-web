@@ -7,7 +7,7 @@ import { Search, X } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { DataFilter } from "@bloomper/fgv-web-ui/shell/data-filter";
-import { useServerState } from "@/hooks/use-server-state.client";
+import { useServerState } from "@bloomper/fgv-web-ui/hooks/use-server-state";
 
 const SEARCH_DELAY = 400;
 

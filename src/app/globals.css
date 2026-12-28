@@ -145,8 +145,9 @@
   }
 }
 
-/* What a link's anchor points to (a number linked from Spexify, say), marked when the page opens (AnchorTarget) */
-[data-anchor-target] {
+/* What a link's anchor points to among others like it (a number linked from Spexify, a character), marked when the page
+   opens (AnchorTarget). A whole section is not: its heading, at the top of the screen, says where one is */
+[data-anchor-target]:not([data-section]) {
   box-shadow: inset 0 0 0 2px var(--primary);
   background-color: color-mix(in oklab, var(--primary) 5%, transparent);
 }

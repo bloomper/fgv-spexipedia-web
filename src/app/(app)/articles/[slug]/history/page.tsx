@@ -11,7 +11,7 @@ import { getArticleHistory, getRevision } from "@/lib/wiki/wiki.server";
 import { getViewer } from "@/lib/wiki/viewer.server";
 import { privateMetadata } from "@/lib/wiki/metadata.server";
 import { formatInstant } from "@/utils/format";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ revision?: string }> };
 

@@ -68,4 +68,21 @@ test.describe("On a phone", () => {
     // Next.js keeps pages it navigated away from hidden in the document (React's Activity), so an id can be there twice
     await expect(page.locator(target).filter({ visible: true })).toBeInViewport();
   });
+
+  test("the section bar has an arrow to the sections beyond the screen", async ({ page }) => {
+    await page.goto("/spex");
+    await acceptCookies(page);
+    await page.goto((await linksTo(page, "/spex/"))[0]);
+
+    const bar = page.getByRole("navigation", { name: "På sidan" });
+    const last = bar.getByRole("link").last();
+
+    await expect(last).not.toBeInViewport();
+    // For the pointer only, so it has no role: keyboard and screen reader users have the links themselves
+    await expect(async () => {
+      await bar.getByTitle("Visa fler").click({ timeout: 1_000 });
+      await expect(last).toBeInViewport({ timeout: 500 });
+    }).toPass();
+    await expect(bar.getByTitle("Visa föregående")).toBeVisible();
+  });
 });
