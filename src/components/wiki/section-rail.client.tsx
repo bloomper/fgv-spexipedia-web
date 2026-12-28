@@ -119,6 +119,7 @@ export function SectionBar({ sections, label }: { sections: Section[]; label: st
   return (
     <nav
       aria-label={label}
+      data-section-bar
       className="fgv-page-bar border-border/60 bg-background/95 sticky top-(--header-height) z-40 -mx-4 border-b backdrop-blur md:-mx-8 xl:hidden print:hidden"
     >
       <ul
