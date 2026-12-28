@@ -8,7 +8,7 @@ import { Button } from "@bloomper/fgv-web-ui/ui/button";
 import { Spinner } from "@bloomper/fgv-web-ui/ui/spinner";
 import { WikiImage, type WikiImageData } from "@/components/wiki/wiki-image";
 import { ACCEPTED_IMAGES, uploadImage } from "@/components/wiki/editor/upload.client";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 /**
  * One image in its place, such as a poster, a logo, the rebus or a cover: drop or pick a file to upload and set it,

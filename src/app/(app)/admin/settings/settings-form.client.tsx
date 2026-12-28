@@ -8,7 +8,7 @@ import { Input } from "@bloomper/fgv-web-ui/ui/input";
 import { Label } from "@bloomper/fgv-web-ui/ui/label";
 import { Textarea } from "@bloomper/fgv-web-ui/ui/textarea";
 import type { SettingsInput } from "@/gql/graphql";
-import { useServerState } from "@/hooks/use-server-state.client";
+import { useServerState } from "@bloomper/fgv-web-ui/hooks/use-server-state";
 import { saveSettingsAction } from "../actions.server";
 
 /**

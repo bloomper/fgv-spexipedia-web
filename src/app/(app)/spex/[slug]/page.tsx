@@ -26,7 +26,7 @@ import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { buttonVariants } from "@bloomper/fgv-web-ui/ui/button";
 import { formatDay, formatPartialPeriod } from "@/utils/format";
 import { leadDescription } from "@/utils/meta";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 import { creditLabel, groupBy, hasActs, melodyMessage, personLabel, sceneLabel } from "@/utils/wiki";
 
 type Props = { params: Promise<{ slug: string }> };

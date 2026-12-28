@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 type Section = { id: string; title: string };
 
@@ -119,7 +119,7 @@ export function SectionBar({ sections, label }: { sections: Section[]; label: st
   return (
     <nav
       aria-label={label}
-      className="border-border/60 bg-background/95 sticky top-(--header-height) z-40 -mx-4 border-b backdrop-blur md:-mx-8 xl:hidden print:hidden"
+      className="fgv-page-bar border-border/60 bg-background/95 sticky top-(--header-height) z-40 -mx-4 border-b backdrop-blur md:-mx-8 xl:hidden print:hidden"
     >
       <ul
         ref={list}

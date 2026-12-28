@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { BookUser, Clapperboard, ExternalLink, FileText, Images, Library, Music } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 export type AppLinkData = { kind: string; title: string; url: string; detail?: string | null };
 

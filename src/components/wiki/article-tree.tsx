@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { BookOpen, ChevronRight, CornerLeftUp, FileText, Lock } from "lucide-react";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import { TreeBranch } from "@/components/wiki/tree-branch.client";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 /*
  * The structure of the wiki (spec 4.5): the path of an article in the tree as breadcrumbs, the tree around it, its

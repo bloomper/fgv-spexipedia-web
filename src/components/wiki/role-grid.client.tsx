@@ -11,7 +11,7 @@ import { Drama, Lock } from "lucide-react";
 import { CompareSlider } from "@/components/wiki/compare-slider.client";
 import { WikiImage, type WikiImageData } from "@/components/wiki/wiki-image";
 import type { PhotoData } from "@/components/wiki/photo-set.client";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 import { chipVariants } from "@bloomper/fgv-web-ui/shell/chips";
 
 /** The photos of the actors, as a view beside the image kinds. */

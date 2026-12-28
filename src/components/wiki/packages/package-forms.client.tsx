@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Eye, Play, Trash2, Upload, X } from "lucide-react";
 import { Button } from "@bloomper/fgv-web-ui/ui/button";
-import { FileInput } from "@/components/file-input.client";
+import { FileInput } from "@bloomper/fgv-web-ui/shell/file-input";
 import { Label } from "@bloomper/fgv-web-ui/ui/label";
 import { useDialogs } from "@bloomper/fgv-web-ui/shell/dialogs";
 import { useSave } from "@/components/wiki/editor/use-save.client";

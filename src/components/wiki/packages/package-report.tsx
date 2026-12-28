@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 import { ExternalLink } from "lucide-react";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import type { SpexPackageReportData } from "@/lib/packages/packages.server";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 type App = SpexPackageReportData["apps"][number];
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { HomeSection } from "@/components/home-section";

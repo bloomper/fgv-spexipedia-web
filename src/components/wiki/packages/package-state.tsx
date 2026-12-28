@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { Badge } from "@bloomper/fgv-web-ui/ui/badge";
 import type { SpexPackageState } from "@/gql/graphql";
-import { cn } from "@/utils/utils";
+import { cn } from "@bloomper/fgv-web-ui/utils";
 
 const TONES: Record<SpexPackageState, string> = {
   UPLOADED: "",
