@@ -150,3 +150,25 @@
   box-shadow: inset 0 0 0 2px var(--primary);
   background-color: color-mix(in oklab, var(--primary) 5%, transparent);
 }
+
+/* A whole section has no padding of its own, so its frame goes around it: below the line above it, and with room on
+   every side, within the page's own padding */
+[data-section][data-anchor-target] {
+  position: relative;
+  isolation: isolate;
+  box-shadow: none;
+  background: none;
+}
+/* The overview is the top of the page, and needs no mark */
+section[data-section][data-anchor-target] {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0.875rem -0.75rem -1.125rem;
+    z-index: -1;
+    border: 2px solid var(--primary);
+    border-radius: var(--radius);
+    background-color: color-mix(in oklab, var(--primary) 5%, transparent);
+    pointer-events: none;
+  }
+}
