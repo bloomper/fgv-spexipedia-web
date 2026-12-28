@@ -133,7 +133,7 @@ export function RoleGrid({ views, cards }: { views: RoleView[]; cards: RoleCardD
             <article
               key={card.id}
               id={`character-${card.id}`}
-              className="border-border bg-card flex scroll-mt-28 flex-col overflow-hidden rounded-lg border xl:scroll-mt-20"
+              className="border-border bg-card flex scroll-mt-[calc(8rem+var(--spex-edge,0px))] flex-col overflow-hidden rounded-lg border xl:scroll-mt-[calc(5rem+var(--spex-edge,0px))]"
             >
               {framed && card.arts.length === 0 && (
                 <div className="bg-muted/50 flex aspect-[2/3] items-center justify-center">

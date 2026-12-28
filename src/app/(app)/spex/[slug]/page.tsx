@@ -215,7 +215,7 @@ export default async function SpexPage({ params }: Props) {
                       <li
                         key={number.id}
                         id={`number-${number.id}`}
-                        className="scroll-mt-28 space-y-1 p-3 text-sm xl:scroll-mt-20"
+                        className="scroll-mt-[calc(8rem+var(--spex-edge,0px))] space-y-1 p-3 text-sm xl:scroll-mt-[calc(5rem+var(--spex-edge,0px))]"
                       >
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <p>
@@ -463,7 +463,7 @@ export default async function SpexPage({ params }: Props) {
         <header
           id="overview"
           data-section
-          className="grid scroll-mt-28 gap-6 md:grid-cols-[minmax(0,16rem)_1fr] md:gap-8 xl:scroll-mt-20"
+          className="grid scroll-mt-[calc(8rem+var(--spex-edge,0px))] gap-6 md:grid-cols-[minmax(0,16rem)_1fr] md:gap-8 xl:scroll-mt-[calc(5rem+var(--spex-edge,0px))]"
         >
           <div className="mx-auto w-48 md:w-full">
             {spex.poster ? (

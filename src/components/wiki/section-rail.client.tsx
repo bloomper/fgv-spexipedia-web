@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ScrollArrows } from "@bloomper/fgv-web-ui/shell/scroll-arrows";
 import { cn } from "@bloomper/fgv-web-ui/utils";
 
 type Section = { id: string; title: string };
@@ -94,7 +95,7 @@ export function SectionRail({ sections, label }: { sections: Section[]; label: s
 
 /**
  * The same links on phones and tablets, where the rail has no room: a bar that stays under the header and scrolls
- * sideways, keeping the section being read in view.
+ * sideways, by swiping or with the arrows at its ends, keeping the section being read in view.
  */
 export function SectionBar({ sections, label }: { sections: Section[]; label: string }) {
   const [active, pick] = useActiveSection(sections);
@@ -120,11 +121,12 @@ export function SectionBar({ sections, label }: { sections: Section[]; label: st
     <nav
       aria-label={label}
       data-section-bar
-      className="fgv-page-bar border-border/60 bg-background/95 sticky top-(--header-height) z-40 -mx-4 border-b backdrop-blur md:-mx-8 xl:hidden print:hidden"
+      className="fgv-page-bar border-border/60 bg-background/95 sticky top-(--header-height) z-40 -mx-4 -mt-4 border-b backdrop-blur md:-mx-8 xl:hidden print:hidden"
     >
+      <ScrollArrows row={list} />
       <ul
         ref={list}
-        className="flex [scrollbar-width:none] gap-1 overflow-x-auto px-4 py-2 md:px-8"
+        className="flex [scrollbar-width:none] gap-1.5 overflow-x-auto px-4 py-3 md:px-8"
       >
         {sections.map((section) => (
           <li
