@@ -440,6 +440,7 @@
       "PUBLIC": "Everyone",
       "MEMBERS": "Members only"
     },
+    "visibilityLocked": "The article is published. Only authors can change who may read it.",
     "categories": "Categories",
     "body": "Text",
     "conflict": "Someone else saved a newer revision while you were writing. This is how your text differs from theirs:",

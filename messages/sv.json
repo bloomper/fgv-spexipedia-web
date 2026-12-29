@@ -440,6 +440,7 @@
       "PUBLIC": "Alla",
       "MEMBERS": "Bara medlemmar"
     },
+    "visibilityLocked": "Artikeln är publicerad. Bara författare kan ändra vem som får läsa den.",
     "categories": "Kategorier",
     "body": "Text",
     "conflict": "Någon annan har sparat en nyare version medan du skrev. Så här skiljer sig din text från deras:",

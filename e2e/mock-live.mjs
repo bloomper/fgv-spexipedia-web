@@ -507,7 +507,7 @@ function articleOut(article, persona) {
     lastModifiedAt: article.lastModifiedAt,
     editingBy: [...article.editing.entries()].filter(([sub]) => sub !== persona?.sub).map(([, name]) => name),
     categories: categoriesOf(article),
-    revision: revisionOut(revision, false),
+    revision: isMember(persona) ? { id: revision.id, __typename: "Revision" } : null,
     parent: ancestors.at(-1) ?? null,
     ancestors,
     children: childrenOf(article.id, persona).map(link),
@@ -775,13 +775,27 @@ const OPERATIONS = {
     if (baseRevisionId && baseRevisionId !== latest(article).id) {
       throw new GraphQLFailure("CONFLICT", "Någon annan har sparat en nyare version av artikeln.");
     }
+    const visibility = input.visibility ?? article.visibility;
+
+    if (article.published && visibility !== article.visibility) {
+      need(persona, "AUTHOR");
+    }
     const title = input.title.trim();
 
     if (title !== article.title) {
       article.title = title;
       article.slug = uniqueSlug(title, article.id);
     }
-    article.visibility = input.visibility;
+    if (visibility !== article.visibility) {
+      article.visibility = visibility;
+      audit(
+        persona,
+        "VISIBILITY",
+        "ARTICLE",
+        article.id,
+        `Ändrade vem som får läsa artikeln ${title}: ${visibility === "PUBLIC" ? "alla" : "bara medlemmar"}`
+      );
+    }
     article.categoryIds = input.categoryIds ?? article.categoryIds;
     addRevision(article, persona, input.body, input.comment);
     audit(persona, "UPDATE", "ARTICLE", article.id, `Ändrade artikeln ${article.title}`);
@@ -1388,7 +1402,7 @@ export function patchSpexPage(json, locale) {
   return json;
 }
 
-/** The start page's welcome text, once an admin has changed it: the members' or the visitors', in the viewer's language. */
+/** The home page's welcome text, once an admin has changed it: the members' or the visitors', in the viewer's language. */
 export function patchStartPage(json, persona, locale) {
   const start = json.data?.startPage;
 

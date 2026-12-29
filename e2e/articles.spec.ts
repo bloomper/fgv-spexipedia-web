@@ -175,6 +175,33 @@ test.describe("Articles", () => {
     expect(article.revisions[0].body).toBe(article.revisions[2].body);
   });
 
+  test("only an author changes who may read a published article", async ({ page, loginAs, browser, mock }) => {
+    const reason = "Artikeln är publicerad. Bara författare kan ändra vem som får läsa den.";
+
+    await loginAs("member");
+    await page.goto("/articles/kulissen-som-foll/edit");
+    await expect(page.getByText(reason).filter({ visible: true })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Bara medlemmar" })).toBeChecked();
+    await expect(page.getByRole("radio", { name: "Alla" })).toBeDisabled();
+    await page.getByLabel("Text", { exact: true }).fill("Kulissen föll i andra akten.");
+    await page.getByRole("button", { name: "Spara" }).click();
+    await expect(page).toHaveURL(/\/articles\/kulissen-som-foll$/);
+    expect((await mock.state()).articles.find((each) => each.slug === "kulissen-som-foll")?.visibility).toBe("MEMBERS");
+
+    await loginAs("author");
+    await page.goto("/articles/kulissen-som-foll/edit");
+    await expect(page.getByText(reason)).toHaveCount(0);
+    await page.getByRole("radio", { name: "Alla" }).check();
+    await page.getByRole("button", { name: "Spara" }).click();
+    await expect(page).toHaveURL(/\/articles\/kulissen-som-foll$/);
+
+    const visitor = await browser.newPage();
+
+    await visitor.goto(new URL("/articles/kulissen-som-foll", page.url()).toString());
+    await expect(visitor.getByRole("heading", { level: 1, name: "Kulissen som föll" })).toBeVisible();
+    await visitor.close();
+  });
+
   test("saving over a newer revision shows the differences, and the member keeps their own text", async ({
     page,
     loginAs,

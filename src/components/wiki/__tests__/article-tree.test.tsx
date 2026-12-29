@@ -258,4 +258,26 @@ describe("Moving and ordering articles", () => {
     );
     expect(router.push).toHaveBeenCalledWith("/articles/vinnare");
   });
+
+  it("shows who may read a published article to a member, but leaves it as it is", async () => {
+    actions.saveArticleAction = vi.fn(() => Promise.resolve({ ok: true, data: { slug: "vinnare" } }));
+    actions.editingAction = vi.fn(() => Promise.resolve({ ok: true, data: [] }));
+    show(
+      <ArticleForm
+        id="a"
+        revisionId="r1"
+        categories={[]}
+        visibilityLocked
+        initial={{ title: "Vinnare", body: "Text", visibility: "MEMBERS", categoryIds: [] }}
+      />
+    );
+
+    expect(screen.getByRole("radio", { name: "visibilities.MEMBERS" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "visibilities.PUBLIC" })).toBeDisabled();
+    expect(screen.getByRole("group", { name: "visibility" })).toHaveAccessibleDescription("visibilityLocked");
+    await userEvent.click(screen.getByRole("button", { name: "save" }));
+    await waitFor(() =>
+      expect(actions.saveArticleAction).toHaveBeenCalledWith("a", expect.objectContaining({ visibility: null }), "r1")
+    );
+  });
 });
