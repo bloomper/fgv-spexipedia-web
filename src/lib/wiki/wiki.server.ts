@@ -193,7 +193,7 @@ const ArticleQuery = graphql(`
     article(id: $id) {
       id slug title body html visibility published trashedAt createdAt lastModifiedAt editingBy
       categories { id slug name }
-      revision { ...RevisionFields }
+      revision { id }
       parent { id slug title }
       ancestors { id slug title }
       children { ...ArticleLink }

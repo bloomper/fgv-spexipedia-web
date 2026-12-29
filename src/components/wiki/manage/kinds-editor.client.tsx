@@ -111,7 +111,7 @@ export function KindsEditor({
               {kind.content === "IMAGES" && (
                 <Link
                   href={`/admin/kinds?type=IMAGE#section-${kind.id}`}
-                  className="text-muted-foreground hover:text-foreground text-xs underline underline-offset-4"
+                  className="text-link hover:text-link/80 text-xs"
                 >
                   {t("imageKinds")}
                 </Link>

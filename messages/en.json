@@ -126,14 +126,14 @@
   },
   "AdminSettings": {
     "title": "Settings",
-    "startPage": "The start page",
+    "startPage": "The home page",
     "welcomeSv": "Text for members, in Swedish",
     "welcomeEn": "Text for members, in English",
     "publicWelcomeSv": "Text for visitors, in Swedish",
     "publicWelcomeEn": "Text for visitors, in English",
     "contactEmail": "Contact address shown to visitors",
     "save": "Save",
-    "saved": "The settings have been saved"
+    "saved": "Saved"
   },
   "AdminMaintenance": {
     "title": "Maintenance",
@@ -362,7 +362,10 @@
     "restore": "Restore",
     "restored": "The revision is restored",
     "hide": "Hide the text",
-    "unhide": "Show the text"
+    "unhide": "Show the text",
+    "editBeforeHiding": "The article still shows this text. Edit it first, then hide the old revision.",
+    "editArticle": "Edit the article",
+    "hiddenButShown": "A text hidden in the history is still shown in the article. Edit the article so that the text is gone, or show the revision's text again."
   },
   "Articles": {
     "moreAround": "{count, plural, one {# more article} other {# more articles}}",
@@ -379,7 +382,6 @@
     "editingBy": "Being edited by {names}",
     "edit": "Edit",
     "history": "History",
-    "textHidden": "The latest revision's text is hidden.",
     "lastModified": "Last changed {at}",
     "publish": "Publish",
     "unpublish": "Unpublish",
@@ -440,6 +442,7 @@
       "PUBLIC": "Everyone",
       "MEMBERS": "Members only"
     },
+    "visibilityLocked": "The article is published. Only authors can change who may read it.",
     "categories": "Categories",
     "body": "Text",
     "conflict": "Someone else saved a newer revision while you were writing. This is how your text differs from theirs:",

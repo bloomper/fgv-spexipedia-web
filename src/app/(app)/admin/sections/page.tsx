@@ -31,7 +31,7 @@ export default async function SectionsPage() {
           {t("imageKinds")}{" "}
           <Link
             href="/admin/kinds?type=IMAGE"
-            className="hover:text-foreground underline underline-offset-4"
+            className="text-link hover:text-link/80"
           >
             {t("imageKindsLink")}
           </Link>

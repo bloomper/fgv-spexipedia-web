@@ -61,10 +61,11 @@ without a token too, with what is public) and its `POST /api/images`; images com
 - **Visitors** read published spex pages, public articles and search. People appear by nickname
   only; the server never sends them names. `getViewer()` (`src/lib/wiki/viewer.server.ts`) says `loggedIn`, `member`,
   `author`, `editor`, `admin`; it only decides what to show.
-- **Members** (`USER`) also see names (with links to Spexregister), members' articles and photos from Spexgram, write
-  articles and see the latest changes on the start page.
-- **Authors** write spex page texts, images and photos and publish articles; **editors** keep base data and the
-  structured parts; **admins** retire and merge base data, keep redirects, notify recipients, settings and maintenance.
+- **Members** (`USER`) also see names (with links to Spexregister), members' articles and photos from Spexgram, and
+  write articles, whose revisions only they read.
+- **Authors** write spex page texts, images and photos, publish articles, and decide who may read the published ones;
+  **editors** keep base data and the structured parts; **admins** retire and merge base data, keep redirects, notify
+  recipients, settings and maintenance.
 - Not found and not allowed look the same: an article a visitor may not see shows `LoginPrompt`.
 - Names of spexare are never written by the web either: credits are picked by `searchSpexareAction` and stored as ids.
 

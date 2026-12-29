@@ -218,7 +218,9 @@ describe("RevisionActions", () => {
         revisionId="r1"
         hidden={false}
         latest={false}
+        shown={false}
         author
+        editHref="/articles/a1/edit"
       />
     );
 
@@ -241,23 +243,41 @@ describe("RevisionActions", () => {
         revisionId="r1"
         hidden={false}
         latest
+        shown
         author={false}
+        editHref="/articles/a1/edit"
       />
     );
 
     expect(screen.queryAllByRole("button")).toHaveLength(0);
     unmount();
-    show(
+    const second = show(
       <RevisionActions
         articleId="a1"
         revisionId="r1"
         hidden
         latest={false}
+        shown={false}
         author
+        editHref="/articles/a1/edit"
       />
     );
     await userEvent.click(screen.getByRole("button", { name: "unhide" }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Du får inte."));
+    // Shown again before it is restored
+    expect(screen.queryByRole("button", { name: "restore" })).not.toBeInTheDocument();
+    second.unmount();
+    show(
+      <RevisionActions
+        articleId="a1"
+        revisionId="r1"
+        hidden={false}
+        latest={false}
+        shown={false}
+        author
+        editHref="/articles/a1/edit"
+      />
+    );
     await userEvent.click(screen.getByRole("button", { name: "restore" }));
     await userEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "restore" }));
     await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(2));
@@ -323,5 +343,23 @@ describe("PhotoSet", () => {
       />
     );
     expect(screen.queryByText(/hidden/)).not.toBeInTheDocument();
+  });
+
+  it("sends an author to the editor before a text the article still shows is hidden", () => {
+    show(
+      <RevisionActions
+        articleId="a1"
+        revisionId="r1"
+        hidden={false}
+        latest
+        shown
+        author
+        editHref="/articles/a1/edit"
+      />
+    );
+
+    expect(screen.getByRole("button", { name: "hide" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "hide" })).toHaveAccessibleDescription(/editBeforeHiding/);
+    expect(screen.getByRole("link", { name: "editArticle" })).toHaveAttribute("href", "/articles/a1/edit");
   });
 });

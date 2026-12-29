@@ -1,7 +1,7 @@
 import { acceptCookies, answerDialog, expect, test } from "./fixtures";
 
 /**
- * Administration: settings (the start page's texts), maintenance jobs, redirects from the old MediaWiki, the
+ * Administration: settings (the home page's texts), maintenance jobs, redirects from the old MediaWiki, the
  * recipients of the change feed, and kinds. Each change shows in the change log.
  */
 test.describe("Administration", () => {
@@ -9,14 +9,14 @@ test.describe("Administration", () => {
     await loginAs("admin");
   });
 
-  test("the start page's texts for members and visitors are set in the settings", async ({ page, browser, mock }) => {
+  test("the home page's texts for members and visitors are set in the settings", async ({ page, browser, mock }) => {
     await page.goto("/admin/settings");
     await expect(page.getByRole("heading", { level: 1, name: "Inställningar" })).toBeVisible();
     await page.getByLabel("Text för medlemmar, på svenska").fill("Välkommen, spexare!");
     await page.getByLabel("Text för besökare, på svenska").fill("Välkommen, besökare!");
     await page.getByLabel("Kontaktadress som visas för besökare").fill("info@example.org");
     await page.getByRole("button", { name: "Spara" }).click();
-    await expect(page.getByText("Inställningarna är sparade").filter({ visible: true })).toBeVisible();
+    await expect(page.getByText("Sparat", { exact: true }).filter({ visible: true })).toBeVisible();
     expect((await mock.state()).settings).toMatchObject({
       welcomeSv: "Välkommen, spexare!",
       contactEmail: "info@example.org",
@@ -42,7 +42,7 @@ test.describe("Administration", () => {
     await mock.failNext("SettingsUpdate", "BAD_REQUEST");
     await page.getByRole("button", { name: "Spara" }).click();
     await expect(page.getByText("Fel: BAD_REQUEST").filter({ visible: true })).toBeVisible();
-    await expect(page.getByText("Inställningarna är sparade")).toHaveCount(0);
+    await expect(page.getByText("Sparat", { exact: true })).toHaveCount(0);
   });
 
   test("lists the maintenance jobs with their latest runs, and runs one", async ({ page }) => {
@@ -225,7 +225,7 @@ test.describe("Administration", () => {
   }) => {
     await page.goto("/admin/settings");
     await page.getByRole("button", { name: "Spara" }).click();
-    await expect(page.getByText("Inställningarna är sparade").filter({ visible: true })).toBeVisible();
+    await expect(page.getByText("Sparat", { exact: true }).filter({ visible: true })).toBeVisible();
 
     await loginAs("author");
     await page.goto("/articles/repetitionerna");

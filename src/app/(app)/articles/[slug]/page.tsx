@@ -143,11 +143,7 @@ export default async function ArticlePage({ params }: Props) {
             </div>
           </details>
         )}
-        {article.html ? (
-          <HtmlContent html={article.html} />
-        ) : (
-          <p className="text-muted-foreground text-sm">{t("textHidden")}</p>
-        )}
+        {article.html && <HtmlContent html={article.html} />}
         {article.children.length > 0 && (
           <section
             aria-labelledby="children-heading"

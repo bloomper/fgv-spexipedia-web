@@ -146,7 +146,7 @@ export async function SpexCompleteness({
                   {sections.includes(name) && (
                     <a
                       href={`#edit-${name}`}
-                      className="text-link hover:underline"
+                      className="text-link hover:text-link/80"
                     >
                       {t("completeness.goTo", { section: title })}
                     </a>

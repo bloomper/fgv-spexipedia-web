@@ -34,6 +34,7 @@ export function ArticleForm({
   revisionId,
   categories,
   parentId = null,
+  visibilityLocked = false,
 }: {
   id: string | null;
   /** For a new article: its parent in the tree; existing ones are moved instead. */
@@ -41,6 +42,8 @@ export function ArticleForm({
   initial: ArticleFormValues;
   revisionId: string | null;
   categories: { id: string; name: string }[];
+  /** For a published article and a member who is no author: who may read it is shown, not chosen, and stays as it is. */
+  visibilityLocked?: boolean;
 }) {
   const t = useTranslations("ArticleForm");
   const router = useRouter();
@@ -70,7 +73,12 @@ export function ArticleForm({
     startTransition(async () => {
       const result = await saveArticleAction(
         id,
-        { ...values, comment: comment.trim() || null, ...(id ? {} : { parentId }) },
+        {
+          ...values,
+          ...(visibilityLocked ? { visibility: null } : {}),
+          comment: comment.trim() || null,
+          ...(id ? {} : { parentId }),
+        },
         baseRevisionId
       );
 
@@ -119,7 +127,11 @@ export function ArticleForm({
           onChange={(event) => setValues({ ...values, title: event.target.value })}
         />
       </div>
-      <fieldset className="space-y-2">
+      <fieldset
+        className="space-y-2"
+        disabled={visibilityLocked}
+        aria-describedby={visibilityLocked ? "visibility-locked" : undefined}
+      >
         <legend className="text-sm font-medium">{t("visibility")}</legend>
         <div className="flex flex-wrap gap-4 text-sm">
           {(["PUBLIC", "MEMBERS"] as const).map((visibility) => (
@@ -139,6 +151,14 @@ export function ArticleForm({
             </label>
           ))}
         </div>
+        {visibilityLocked && (
+          <p
+            id="visibility-locked"
+            className="text-muted-foreground text-xs"
+          >
+            {t("visibilityLocked")}
+          </p>
+        )}
       </fieldset>
       {categories.length > 0 && (
         <fieldset className="space-y-2">

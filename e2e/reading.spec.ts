@@ -1,7 +1,7 @@
 import { acceptCookies, expect, linksTo, test } from "./fixtures";
 
 /**
- * Reading Spexipedia as a visitor: the start page, the spex by category and decade, a spex page with its sections,
+ * Reading Spexipedia as a visitor: the home page, the spex by category and decade, a spex page with its sections,
  * search, and the addresses other applications and the old MediaWiki use.
  */
 test.describe("Reading", () => {
@@ -10,7 +10,7 @@ test.describe("Reading", () => {
     await acceptCookies(page);
   });
 
-  test("the start page welcomes, features the spex of the year, and links this day's premiere", async ({ page }) => {
+  test("the home page welcomes, features the spex of the year, and links this day's premiere", async ({ page }) => {
     await expect(page.getByRole("heading", { level: 1, name: "Spexipedia" })).toBeVisible();
     await expect(page.getByText(/FGV:s uppslagsverk om Chalmersspexet/).filter({ visible: true })).toBeVisible();
     await expect(page.getByText("Årets spex").filter({ visible: true })).toBeVisible();
