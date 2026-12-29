@@ -12,7 +12,7 @@ import { useServerState } from "@bloomper/fgv-web-ui/hooks/use-server-state";
 import { saveSettingsAction } from "../actions.server";
 
 /**
- * The settings: the start page's texts for members and visitors, and the contact address shown to visitors.
+ * The settings: the home page's texts for members and visitors, and the contact address shown to visitors.
  */
 export function SettingsForm({ initial }: { initial: SettingsInput }) {
   const t = useTranslations("AdminSettings");

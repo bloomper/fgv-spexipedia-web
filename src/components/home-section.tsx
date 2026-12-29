@@ -3,7 +3,7 @@ import Link from "next/link";
 import { cn } from "@bloomper/fgv-web-ui/utils";
 
 /**
- * A row of the start page: a heading, a link to everything of its kind, and its content.
+ * A row of the home page: a heading, a link to everything of its kind, and its content.
  */
 export function HomeSection({
   id,

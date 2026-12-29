@@ -35,7 +35,7 @@ import { personLabel } from "@/utils/wiki";
 /*
  * The editing pages' actions. Each is held to the role the server holds it to (AUTHOR for spex page texts, images and
  * photos; EDITOR for base data and the structured parts; ADMIN for retiring and merging), and refreshes the pages
- * that show what it changed. The whole site is revalidated, as a spex's change shows on the start page, its category,
+ * that show what it changed. The whole site is revalidated, as a spex's change shows on the home page, its category,
  * its revivals.
  */
 

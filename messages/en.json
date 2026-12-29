@@ -126,14 +126,14 @@
   },
   "AdminSettings": {
     "title": "Settings",
-    "startPage": "The start page",
+    "startPage": "The home page",
     "welcomeSv": "Text for members, in Swedish",
     "welcomeEn": "Text for members, in English",
     "publicWelcomeSv": "Text for visitors, in Swedish",
     "publicWelcomeEn": "Text for visitors, in English",
     "contactEmail": "Contact address shown to visitors",
     "save": "Save",
-    "saved": "The settings have been saved"
+    "saved": "Saved"
   },
   "AdminMaintenance": {
     "title": "Maintenance",

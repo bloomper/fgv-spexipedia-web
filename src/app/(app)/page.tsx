@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * The start page: the welcome text, the spex of the year, this day in history and browsing by
+ * The home page: the welcome text, the spex of the year, this day in history and browsing by
  * category and decade. The visitor picks which way the decades run and whether the spex in them go by year or title.
  */
 export default async function HomePage({ searchParams }: Props) {

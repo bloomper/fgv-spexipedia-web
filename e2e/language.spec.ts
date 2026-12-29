@@ -25,7 +25,7 @@ test.describe("Language", () => {
     await page.goto("/admin/settings");
     await page.getByLabel("Text för medlemmar, på engelska").fill("Welcome, spexare!");
     await page.getByRole("button", { name: "Spara" }).click();
-    await expect(page.getByText("Inställningarna är sparade").filter({ visible: true })).toBeVisible();
+    await expect(page.getByText("Sparat", { exact: true }).filter({ visible: true })).toBeVisible();
 
     await page.goto("/");
     await page.getByRole("button", { name: "Byt språk" }).click();
