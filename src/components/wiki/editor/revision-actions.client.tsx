@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -11,28 +12,36 @@ import { restoreRevisionAction, setRevisionHiddenAction } from "@/app/(app)/arti
 
 /**
  * Restoring a revision (as a new one), and for authors hiding its text, e.g. one that named someone in a public article.
+ * A text the article still shows is edited before it is hidden, and a hidden one is shown again before it is restored; the
+ * server refuses both otherwise.
  */
 export function RevisionActions({
   articleId,
   revisionId,
   hidden,
   latest,
+  shown,
   author,
+  editHref,
 }: {
   articleId: string;
   revisionId: string;
   hidden: boolean;
   latest: boolean;
+  /** Whether the article shows this text: the latest revision's, or an earlier one's with the same text. */
+  shown: boolean;
   author: boolean;
+  editHref: string;
 }) {
   const t = useTranslations("Revisions");
   const router = useRouter();
   const { confirm } = useDialogs();
   const [pending, startTransition] = useTransition();
+  const editFirst = shown && !hidden;
 
   return (
-    <div className="flex flex-wrap gap-2">
-      {!latest && (
+    <div className="flex flex-wrap items-center gap-2">
+      {!latest && !hidden && (
         <Button
           variant="outline"
           size="sm"
@@ -62,7 +71,8 @@ export function RevisionActions({
         <Button
           variant="ghost"
           size="sm"
-          disabled={pending}
+          disabled={pending || editFirst}
+          aria-describedby={editFirst ? "edit-before-hiding" : undefined}
           onClick={() =>
             startTransition(async () => {
               const result = await setRevisionHiddenAction(revisionId, !hidden);
@@ -77,6 +87,20 @@ export function RevisionActions({
         >
           {hidden ? <Eye aria-hidden /> : <EyeOff aria-hidden />} {hidden ? t("unhide") : t("hide")}
         </Button>
+      )}
+      {author && editFirst && (
+        <p
+          id="edit-before-hiding"
+          className="text-muted-foreground text-xs"
+        >
+          {t("editBeforeHiding")}{" "}
+          <Link
+            href={editHref}
+            className="text-link hover:text-link/80"
+          >
+            {t("editArticle")}
+          </Link>
+        </p>
       )}
     </div>
   );

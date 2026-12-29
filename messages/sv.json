@@ -362,7 +362,10 @@
     "restore": "Återställ",
     "restored": "Versionen är återställd",
     "hide": "Dölj texten",
-    "unhide": "Visa texten"
+    "unhide": "Visa texten",
+    "editBeforeHiding": "Artikeln visar fortfarande den här texten. Redigera den först och dölj sedan den gamla versionen.",
+    "editArticle": "Redigera artikeln",
+    "hiddenButShown": "En text som är dold i historiken visas fortfarande i artikeln. Redigera artikeln så att texten försvinner, eller visa versionens text igen."
   },
   "Articles": {
     "moreAround": "{count, plural, one {# artikel till} other {# artiklar till}}",
@@ -379,7 +382,6 @@
     "editingBy": "Redigeras av {names}",
     "edit": "Redigera",
     "history": "Historik",
-    "textHidden": "Den senaste versionens text är dold.",
     "lastModified": "Senast ändrad {at}",
     "publish": "Publicera",
     "unpublish": "Avpublicera",

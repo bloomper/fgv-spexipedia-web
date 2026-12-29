@@ -288,18 +288,46 @@ test.describe("Articles", () => {
     expect((await mock.state()).articles.some((article) => article.slug === "anekdoter")).toBe(false);
   });
 
-  test("an author hides a revision's text in the history", async ({ page, loginAs, mock }) => {
+  test("an author edits the text away, and then hides the old revision's text", async ({ page, loginAs, mock }) => {
     await loginAs("author");
     await page.goto("/articles/spexikon/history");
-    await page.getByRole("button", { name: "Dölj texten" }).click();
-    await expect(page.getByText("Den här versionens text är dold.").filter({ visible: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Visa texten" })).toBeVisible();
-    expect((await mock.state()).articles.find((article) => article.slug === "spexikon")?.revisions[0].hidden).toBe(
-      true
-    );
+    // The article still shows the latest text, so it is not hidden yet
+    await expect(page.getByRole("button", { name: "Dölj texten" })).toBeDisabled();
+    await expect(page.getByText("Artikeln visar fortfarande den här texten.").filter({ visible: true })).toBeVisible();
+    await page.getByRole("link", { name: "Redigera artikeln" }).click();
+    await page.getByLabel("Text", { exact: true }).fill("Spexets ord, utan namn.");
+    await page.getByRole("button", { name: "Spara" }).click();
+    await expect(page).toHaveURL(/\/articles\/spexikon$/);
 
+    await page.goto("/articles/spexikon/history");
+    await page.getByRole("main").getByRole("listitem").nth(1).getByRole("link").click();
+    await page.getByRole("button", { name: "Dölj texten" }).click();
+    await expect(page.getByRole("button", { name: "Visa texten" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Återställ" })).toHaveCount(0);
+    await expect(page.getByText("En text som är dold i historiken")).toHaveCount(0);
+
+    const spexikon = (await mock.state()).articles.find((article) => article.slug === "spexikon")!;
+
+    expect(spexikon.revisions.map((revision) => revision.hidden)).toEqual([false, true]);
+
+    // Members read the article, but not the hidden text
+    await loginAs("member");
+    await page.goto(`/articles/spexikon/history?revision=${spexikon.revisions[1].id}`);
+    await expect(page.getByText("Den här versionens text är dold.").filter({ visible: true })).toBeVisible();
+    await expect(page.getByText(spexikon.revisions[1].body.slice(0, 20))).toHaveCount(0);
     await page.goto("/articles/spexikon");
-    await expect(page.getByText("Den senaste versionens text är dold.").filter({ visible: true })).toBeVisible();
+    await expect(
+      page.getByRole("article").getByText("Spexets ord, utan namn.").filter({ visible: true })
+    ).toBeVisible();
+
+    // Written back, the hidden text shows again: authors are told
+    await loginAs("author");
+    await page.goto("/articles/spexikon/edit");
+    await page.getByLabel("Text", { exact: true }).fill(spexikon.revisions[1].body);
+    await page.getByRole("button", { name: "Spara" }).click();
+    await expect(page).toHaveURL(/\/articles\/spexikon$/);
+    await page.goto("/articles/spexikon/history");
+    await expect(page.getByText("En text som är dold i historiken").filter({ visible: true })).toBeVisible();
   });
 
   test("a member adds a category, and the article tree shows parents with their children", async ({

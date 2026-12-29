@@ -362,7 +362,10 @@
     "restore": "Restore",
     "restored": "The revision is restored",
     "hide": "Hide the text",
-    "unhide": "Show the text"
+    "unhide": "Show the text",
+    "editBeforeHiding": "The article still shows this text. Edit it first, then hide the old revision.",
+    "editArticle": "Edit the article",
+    "hiddenButShown": "A text hidden in the history is still shown in the article. Edit the article so that the text is gone, or show the revision's text again."
   },
   "Articles": {
     "moreAround": "{count, plural, one {# more article} other {# more articles}}",
@@ -379,7 +382,6 @@
     "editingBy": "Being edited by {names}",
     "edit": "Edit",
     "history": "History",
-    "textHidden": "The latest revision's text is hidden.",
     "lastModified": "Last changed {at}",
     "publish": "Publish",
     "unpublish": "Unpublish",

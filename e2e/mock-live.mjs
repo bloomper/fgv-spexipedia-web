@@ -418,10 +418,14 @@ const childrenOf = (id, persona) =>
     .filter((article) => article.parentId === id)
     .sort(byPosition);
 
-function revisionOut(revision, withBody) {
+function revisionOut(revision, withBody, persona) {
   const { body, ...fields } = revision;
 
-  return { ...fields, __typename: "Revision", ...(withBody ? { body: revision.hidden ? null : body } : {}) };
+  return {
+    ...fields,
+    __typename: "Revision",
+    ...(withBody ? { body: revision.hidden && !ROLE_OF.AUTHOR(persona) ? null : body } : {}),
+  };
 }
 
 /** Titles that link to the article, by [[Title]] or its address. */
@@ -487,7 +491,7 @@ export function renderMarkdown(markdown, persona = null) {
 
 function articleOut(article, persona) {
   const revision = latest(article);
-  const { html, toc } = renderMarkdown(revision.hidden ? "" : revision.body, persona);
+  const { html, toc } = renderMarkdown(revision.body, persona);
   const ancestors = [];
 
   for (let parent = findArticle(article.parentId); parent; parent = findArticle(parent.parentId)) {
@@ -498,8 +502,8 @@ function articleOut(article, persona) {
     id: article.id,
     slug: article.slug,
     title: article.title,
-    body: revision.hidden ? null : revision.body,
-    html: revision.hidden ? null : html,
+    body: revision.body,
+    html,
     visibility: article.visibility,
     published: article.published,
     trashedAt: article.trashedAt,
@@ -690,7 +694,7 @@ const OPERATIONS = {
             id: article.id,
             slug: article.slug,
             title: article.title,
-            history: article.revisions.map((revision) => revisionOut(revision, true)),
+            history: article.revisions.map((revision) => revisionOut(revision, true, persona)),
             __typename: "Article",
           }
         : null,
@@ -700,7 +704,7 @@ const OPERATIONS = {
     need(persona, "USER");
     const revision = state.articles.flatMap((article) => article.revisions).find((each) => each.id === id);
 
-    return { revision: revision ? revisionOut(revision, true) : null };
+    return { revision: revision ? revisionOut(revision, true, persona) : null };
   },
   WantedArticles: (_, persona) => {
     need(persona, "USER");
@@ -823,6 +827,9 @@ const OPERATIONS = {
 
     if (!revision) {
       throw notFound();
+    }
+    if (revision.hidden) {
+      throw new GraphQLFailure("BAD_REQUEST", "Versionen är dold.");
     }
     addRevision(article, persona, revision.body, `Återställde versionen från ${revision.createdAt}`);
     audit(persona, "RESTORE", "ARTICLE", article.id, `Återställde en version av artikeln ${article.title}`);
@@ -963,6 +970,9 @@ const OPERATIONS = {
 
     if (!revision) {
       throw notFound();
+    }
+    if (hidden && latest(findArticle(revision.targetId)).body === revision.body) {
+      throw new GraphQLFailure("BAD_REQUEST", "Sidan visar fortfarande den här texten.");
     }
     revision.hidden = hidden;
     audit(
