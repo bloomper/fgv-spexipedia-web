@@ -148,6 +148,20 @@ export async function answerDialog(page: Page, button: string) {
   await expect(dialog).toBeHidden();
 }
 
+/**
+ * Writes the article's text once React has hydrated the field: React puts the saved text back as it takes over, and a
+ * text filled in meanwhile is added to it rather than replacing it.
+ */
+export async function fillArticleText(page: Page, text: string) {
+  const field = page.getByLabel("Text", { exact: true });
+
+  await expect
+    .poll(() => field.evaluate((element) => Object.keys(element).some((key) => key.startsWith("__reactProps"))))
+    .toBe(true);
+  await field.fill(text);
+  await expect(field).toHaveValue(text);
+}
+
 /** The sidebar as shown, on desktop. */
 export const sidebar = (page: Page) => page.locator('[data-slot="sidebar"]:visible');
 
