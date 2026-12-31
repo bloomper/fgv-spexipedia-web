@@ -1,4 +1,4 @@
-import { acceptCookies, answerDialog, expect, test } from "./fixtures";
+import { acceptCookies, answerDialog, expect, fillArticleText, test } from "./fixtures";
 
 /**
  * The wiki (spec 4.5): visitors read public, published articles; members write and edit them (every save a revision,
@@ -110,7 +110,7 @@ test.describe("Articles", () => {
 
     await page.getByRole("link", { name: "Spexets kör" }).click();
     await expect(page.getByLabel("Titel")).toHaveValue("Spexets kör");
-    await page.getByLabel("Text", { exact: true }).fill("Kören sjunger i alla spex.");
+    await fillArticleText(page, "Kören sjunger i alla spex.");
     await page.getByRole("button", { name: "Spara" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Spexets kör" })).toBeVisible();
 
@@ -132,7 +132,7 @@ test.describe("Articles", () => {
     await page.goto("/articles/tackkoren");
     await page.getByRole("link", { name: "Redigera" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Redigera Tackkören" })).toBeVisible();
-    await page.getByLabel("Text", { exact: true }).fill("Tackkören sjungs efter sista föreställningen.");
+    await fillArticleText(page, "Tackkören sjungs efter sista föreställningen.");
     await page.getByLabel("Kommentar till historiken").fill("Rättade när den sjungs");
     await page.getByRole("button", { name: "Spara" }).click();
     await expect(
@@ -183,7 +183,7 @@ test.describe("Articles", () => {
     await expect(page.getByText(reason).filter({ visible: true })).toBeVisible();
     await expect(page.getByRole("radio", { name: "Bara medlemmar" })).toBeChecked();
     await expect(page.getByRole("radio", { name: "Alla" })).toBeDisabled();
-    await page.getByLabel("Text", { exact: true }).fill("Kulissen föll i andra akten.");
+    await fillArticleText(page, "Kulissen föll i andra akten.");
     await page.getByRole("button", { name: "Spara" }).click();
     await expect(page).toHaveURL(/\/articles\/kulissen-som-foll$/);
     expect((await mock.state()).articles.find((each) => each.slug === "kulissen-som-foll")?.visibility).toBe("MEMBERS");
@@ -209,7 +209,7 @@ test.describe("Articles", () => {
   }) => {
     await loginAs("member");
     await page.goto("/articles/adrianpokalen/edit");
-    await page.getByLabel("Text", { exact: true }).fill("Adrianpokalen delas ut varje år.");
+    await fillArticleText(page, "Adrianpokalen delas ut varje år.");
     await mock.failNext("ArticleUpdate", "CONFLICT");
     await page.getByRole("button", { name: "Spara" }).click();
 
@@ -295,7 +295,7 @@ test.describe("Articles", () => {
     await expect(page.getByRole("button", { name: "Dölj texten" })).toBeDisabled();
     await expect(page.getByText("Artikeln visar fortfarande den här texten.").filter({ visible: true })).toBeVisible();
     await page.getByRole("link", { name: "Redigera artikeln" }).click();
-    await page.getByLabel("Text", { exact: true }).fill("Spexets ord, utan namn.");
+    await fillArticleText(page, "Spexets ord, utan namn.");
     await page.getByRole("button", { name: "Spara" }).click();
     await expect(page).toHaveURL(/\/articles\/spexikon$/);
 
@@ -323,7 +323,7 @@ test.describe("Articles", () => {
     // Written back, the hidden text shows again: authors are told
     await loginAs("author");
     await page.goto("/articles/spexikon/edit");
-    await page.getByLabel("Text", { exact: true }).fill(spexikon.revisions[1].body);
+    await fillArticleText(page, spexikon.revisions[1].body);
     await page.getByRole("button", { name: "Spara" }).click();
     await expect(page).toHaveURL(/\/articles\/spexikon$/);
     await page.goto("/articles/spexikon/history");
