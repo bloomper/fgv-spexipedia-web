@@ -127,21 +127,47 @@ test.describe("The spex themes", () => {
     await expect(page.locator("[data-spex-decor]").first()).toHaveCSS("pointer-events", "none");
   });
 
-  test("the surprise is one of them, and is still the choice afterwards", async ({ page }) => {
+  test("the spex of the day has its own, and is still the choice afterwards", async ({ page }) => {
     await page.goto("/spex");
     await acceptCookies(page);
     await page.getByRole("button", { name: "Byt tema" }).click();
-    await page.getByRole("menuitem", { name: "Överraska mig" }).click();
+    await page.getByRole("menuitem", { name: "Dagens spex" }).click();
     await page.reload();
-    await expect(page.locator("html")).toHaveClass(/\btheme-/);
+    await expect(page.locator("html")).toHaveClass(/\btheme-spex-/);
+    await expect(page.locator("html")).toHaveAttribute("data-spex", /^\d{4}-/);
     await page.getByRole("button", { name: "Byt tema" }).click();
-    await expect(page.getByRole("menuitem", { name: "Överraska mig" })).toHaveAttribute("aria-current", "true");
+    await expect(page.getByRole("menuitem", { name: "Dagens spex" })).toHaveAttribute("aria-current", "true");
+  });
+
+  test("a spex is picked among all of them, and the dialog stays in place", async ({ page }) => {
+    await page.goto("/spex");
+    await acceptCookies(page);
+    await page.getByRole("button", { name: "Byt tema" }).click();
+    await page.getByRole("menuitem", { name: "Välj spex" }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Välj spex" });
+
+    // One far down the list: focusing its hidden radio button must scroll the list, not the dialog
+    await dialog.locator("label", { hasText: "Ask och Embla" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-spex", "2025-ask-och-embla");
+    expect(await dialog.evaluate((element) => element.scrollTop)).toBe(0);
+    await expect(dialog.getByRole("searchbox")).toBeInViewport();
+    await expect(dialog.getByRole("link", { name: "Läs om Ask och Embla" })).toHaveAttribute(
+      "href",
+      "/spex/2025-ask-och-embla"
+    );
+
+    await dialog.getByRole("button", { name: "Klar" }).click();
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-spex", "2025-ask-och-embla");
   });
 
   test("keep pages within a phone's screen", async ({ page, context, baseURL }) => {
     await page.setViewportSize({ width: 320, height: 800 });
-    for (const theme of themes) {
-      await context.addCookies([{ name: "theme", value: `theme-${theme}`, url: baseURL! }]);
+    for (const theme of [...themes, "spex-light", "spex-dark"]) {
+      const choice = { "spex-light": "spex-1996-nobel", "spex-dark": "spex-1997-ali-baba" }[theme] ?? `theme-${theme}`;
+
+      await context.addCookies([{ name: "theme", value: choice, url: baseURL! }]);
       for (const path of ["/", "/spex", "/about"]) {
         await page.goto(path);
         await expect(page.locator("html")).toHaveClass(new RegExp(`\\btheme-${theme}\\b`));
